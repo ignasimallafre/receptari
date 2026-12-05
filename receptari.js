@@ -253,6 +253,85 @@
   }
 
   /* ---------- Panell de recepta ---------- */
+  async function desaPanellPDF(dades, titol, mesura, estat) {
+    try {
+      var d = new window.jspdf.jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+      d.setProperties({ title: titol });
+      var marge = 12, ample = d.internal.pageSize.getWidth() - 2 * marge;
+      var limit = d.internal.pageSize.getHeight() - marge, ampleIng = 67, amplePas = (ample - ampleIng) / 4;
+      var alcadaLinia = 4;
+      function net(text) {
+        return String(text).replace(/[–—]/g, "-").replace(/→/g, "->").replace(/✓/g, "Tot").replace(/≈/g, "~").replace(/[≤≥]/g, function (s) { return s === "≤" ? "<=" : ">="; });
+      }
+      function linies(text, w, negreta, mida) {
+        d.setFont("helvetica", negreta ? "bold" : "normal").setFontSize(mida || 9);
+        return text ? d.splitTextToSize(net(text), w) : [];
+      }
+      function cella(x, y, w, h, cap, cos, color) {
+        d.setDrawColor(193, 196, 184);
+        d.setFillColor(...color);
+        d.rect(x, y, w, h, "FD");
+        d.setTextColor(33, 38, 31).setFontSize(9).setFont("helvetica", "bold");
+        cap.forEach(function (l, i) { d.text(l, x + 3, y + 5 + i * alcadaLinia); });
+        d.setFont("helvetica", "normal");
+        cos.forEach(function (l, i) { d.text(l, x + 3, y + 5 + (cap.length + i) * alcadaLinia); });
+      }
+      function alcada(cap, cos) { return 4 + alcadaLinia * (cap.length + cos.length); }
+      var ingredients = [];
+      dades.ing.forEach(function (grup) {
+        ingredients.push({ cap: linies(grup.grup, ampleIng - 6, true), cos: [], grup: true });
+        grup.items.forEach(function (it) {
+          ingredients.push({ cap: [], cos: linies(it.nom + (it.q ? " · " + it.q : ""), ampleIng - 6, false) });
+        });
+      });
+      var passos = dades.pas.map(function (pas, i) {
+        return {
+          cap: linies(String(i + 1) + "." + (pas.quan ? "  " + pas.quan : ""), amplePas - 6, true),
+          cos: linies([pas.t, pas.det].filter(Boolean).join("\n"), amplePas - 6, false)
+        };
+      });
+      var i = 0, j = 0;
+      do {
+        var cap = linies(titol, ample, true, 16);
+        var y = marge + 5;
+        d.setTextColor(33, 38, 31);
+        cap.forEach(function (l) { d.text(l, marge, y); y += 6; });
+        if (mesura) { d.setFont("helvetica", "normal").setFontSize(10); d.text(net(mesura), marge, y); y += 6; }
+        var verd = [229, 235, 224], blanc = [255, 255, 255], gris = [247, 246, 241];
+        cella(marge, y, ampleIng, 8, ["Ingredients"], [], verd);
+        cella(marge + ampleIng, y, ample - ampleIng, 8, ["Preparació"], [], verd);
+        var yi = y + 8, yp = yi;
+        while (i < ingredients.length) {
+          var ing = ingredients[i], hi = alcada(ing.cap, ing.cos);
+          var seguent = ingredients[i + 1];
+          var necessari = hi + (ing.grup && seguent ? alcada(seguent.cap, seguent.cos) : 0);
+          if (yi + necessari > limit && yi > y + 8) break;
+          cella(marge, yi, ampleIng, hi, ing.cap, ing.cos, ing.grup ? gris : blanc);
+          yi += hi;
+          i++;
+        }
+        while (j < passos.length) {
+          var fila = passos.slice(j, j + 4);
+          var hp = Math.max.apply(null, fila.map(function (p) { return alcada(p.cap, p.cos); }));
+          if (yp + hp > limit && yp > y + 8) break;
+          fila.forEach(function (p, k) { cella(marge + ampleIng + k * amplePas, yp, amplePas, hp, p.cap, p.cos, gris); });
+          yp += hp;
+          j += fila.length;
+        }
+        if (i < ingredients.length || j < passos.length) d.addPage();
+      } while (i < ingredients.length || j < passos.length);
+      var nom = "panell-" + (ID || "recepta") + ".pdf";
+      if (window.claude) {
+        var descarrega = window.claude.use && await window.claude.use("downloads");
+        if (!descarrega) { estat.textContent = "La descàrrega no està disponible en aquesta vista."; return; }
+        await descarrega.save({ filename: nom, data: d.output("blob") });
+      } else d.save(nom);
+      estat.textContent = "";
+    } catch (e) {
+      estat.textContent = e && e.code === "declined" ? "Descàrrega cancel·lada." : "No s'ha pogut generar el PDF.";
+    }
+  }
+
   function obrePanell() {
     var dades = dadesRecepta();
     var titol = API.titol ? API.titol() : doc.title;
@@ -278,13 +357,15 @@
 
     panell.innerHTML = '<header class="rc-panell-cap"><div><h2 id="rc-panell-titol">' + esc(titol) + '</h2>' +
       (mesura ? '<p>' + esc(mesura) + '</p>' : '') + '</div><div class="rc-panell-accions">' +
-      '<button type="button" class="primary" data-panell-imprimeix>Imprimeix / PDF</button>' +
-      '<button type="button" autofocus data-panell-tanca>Tanca</button></div></header>' +
+      '<button type="button" class="primary" data-panell-pdf>Descarrega el PDF</button>' +
+      '<button type="button" autofocus data-panell-tanca>Tanca</button><span role="status" data-panell-estat></span></div></header>' +
       '<div class="rc-panell-graella"><section class="rc-panell-ingredients"><h3>Ingredients</h3>' + ingredients + '</section>' +
       '<section class="rc-panell-preparacio"><h3>Preparació</h3>' +
       (files.length ? files.join("") : '<p>No hi ha passos disponibles per a aquesta recepta.</p>') + '</section></div>';
     panell.querySelector("[data-panell-tanca]").addEventListener("click", function () { panell.close(); });
-    panell.querySelector("[data-panell-imprimeix]").addEventListener("click", function () { window.print(); });
+    panell.querySelector("[data-panell-pdf]").addEventListener("click", function () {
+      desaPanellPDF(dades, titol, mesura, panell.querySelector("[data-panell-estat]"));
+    });
     panell.addEventListener("close", function () { panell.remove(); });
     doc.body.appendChild(panell);
     panell.showModal();

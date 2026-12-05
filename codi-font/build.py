@@ -27,7 +27,6 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
          '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
          '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700'
          '&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">\n')
-FONTS_URL = re.search(r'href="(https://fonts\.googleapis\.com/css2[^"]+)"', FONTS).group(1).replace("&amp;", "&")
 JSPDF = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"
 
 TEMA = '<script>try{var t=localStorage.getItem("receptari-tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>\n'
@@ -115,12 +114,12 @@ def main():
     # Service worker
     fitxers = ["./", "index.html", "receptari.css", "receptari.js", "manifest.webmanifest",
                "icones/icona.svg", "icones/icona-180.png", "icones/icona-192.png", "icones/icona-512.png"] + [r["fitxer"] for r in L]
-    h = hashlib.sha256()
+    plantilla_sw = rd(os.path.join(CF, "sw.src.js"))
+    h = hashlib.sha256(plantilla_sw.encode("utf8"))
     for f in fitxers[1:]:
         h.update(open(os.path.join(R, f), "rb").read())
-    sw = rd(os.path.join(CF, "sw.src.js")).replace("__VERSIO__", h.hexdigest()[:10]) \
-        .replace("__FITXERS__", json.dumps(fitxers, ensure_ascii=False)) \
-        .replace("__EXTERNS__", json.dumps([FONTS_URL, JSPDF]))
+    sw = plantilla_sw.replace("__VERSIO__", h.hexdigest()[:10]) \
+        .replace("__FITXERS__", json.dumps(fitxers, ensure_ascii=False))
     wr(os.path.join(R, "sw.js"), sw)
     print("sw.js versió", h.hexdigest()[:10])
 
