@@ -48,6 +48,7 @@
   function icona(id, cls) { var b = ICONES[id]; return b ? '<svg class="' + (cls || "rc-ico") + '" viewBox="0 0 48 48" aria-hidden="true" focusable="false">' + b + "</svg>" : ""; }
   var UI = {
     cuina: '<path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M2 10h20M9 7c0-1 1-1.5 1-2.5M14 7c0-1 1-1.5 1-2.5"/>',
+    panell: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M10 9v11M16 9v11"/>',
     compra: '<path d="M3 9h18l-2 9.5a2 2 0 0 1-2 1.5H7a2 2 0 0 1-2-1.5z"/><path d="M8 9l3-5M16 9l-3-5M9 13v3.5M12 13v3.5M15 13v3.5"/>',
     comparteix: '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>',
     imprimeix: '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
@@ -130,6 +131,7 @@
     var host = pdf ? pdf.parentNode : header;
     var g = el("div", "rc-accions"); g.setAttribute("role", "group"); g.setAttribute("aria-label", "Accions de la recepta");
     if (API && API.ingredients) { var c = boto("rc-primari", "cuina", "Mode cuina"); c.addEventListener("click", obreCuina); g.appendChild(c); }
+    if (API && API.ingredients) { var f = boto("", "panell", "Panell", { "aria-haspopup": "dialog" }); f.addEventListener("click", obrePanell); g.appendChild(f); }
     if (web && API && API.compra) { var b = boto("", "compra", "A la compra"); b.title = "Afegeix-ho a la llista de la compra combinada"; b.addEventListener("click", afegeixCompra); g.appendChild(b); }
     if (web && API && API.estat) { var s = boto("", "comparteix", "Comparteix"); s.title = "Copia un enllaç amb aquesta configuració"; s.addEventListener("click", comparteix); g.appendChild(s); }
     var p = boto("", "imprimeix", "Imprimeix"); p.addEventListener("click", function () { window.print(); }); g.appendChild(p);
@@ -243,14 +245,57 @@
     pintaTemps(); batec();
   }
 
+  function dadesRecepta() {
+    var dades = { ing: API.ingredients() || [], pas: [] };
+    try { dades.pas = (API.passos ? API.passos() : null) || []; } catch (e) {}
+    if (!dades.pas.length) dades.pas = Array.prototype.map.call(doc.querySelectorAll("#timeline li, .tl li"), function (li) { var d = li.querySelector(".d"), t = li.querySelector(".t"); return { quan: d ? d.textContent.replace(/\s+/g, " ").trim() : "", t: (t || li).textContent.replace(/\s+/g, " ").trim(), min: null }; });
+    return dades;
+  }
+
+  /* ---------- Panell de recepta ---------- */
+  function obrePanell() {
+    var dades = dadesRecepta();
+    var titol = API.titol ? API.titol() : doc.title;
+    var mesura = API.mesura ? API.mesura() : "";
+    var panell = el("dialog", "rc-panell");
+    panell.setAttribute("aria-labelledby", "rc-panell-titol");
+
+    var ingredients = dades.ing.map(function (grup) {
+      return '<section class="rc-panell-grup"><h4>' + esc(grup.grup) + '</h4><ul>' +
+        grup.items.map(function (it) {
+          return '<li><span>' + esc(it.nom) + '</span><b>' + esc(it.q) + '</b></li>';
+        }).join("") + '</ul></section>';
+    }).join("");
+    var passos = dades.pas.map(function (pas) {
+      return '<li>' + (pas.quan ? '<b>' + esc(pas.quan) + '</b>' : '') +
+        '<p>' + esc(pas.t) + '</p>' + (pas.det ? '<small>' + esc(pas.det) + '</small>' : '') + '</li>';
+    });
+    // Files curtes perquè el text continuï sent llegible en paper.
+    var files = [];
+    for (var i = 0; i < passos.length; i += 4) {
+      files.push('<ol class="rc-panell-passos" start="' + (i + 1) + '">' + passos.slice(i, i + 4).join("") + '</ol>');
+    }
+
+    panell.innerHTML = '<header class="rc-panell-cap"><div><h2 id="rc-panell-titol">' + esc(titol) + '</h2>' +
+      (mesura ? '<p>' + esc(mesura) + '</p>' : '') + '</div><div class="rc-panell-accions">' +
+      '<button type="button" class="primary" data-panell-imprimeix>Imprimeix / PDF</button>' +
+      '<button type="button" autofocus data-panell-tanca>Tanca</button></div></header>' +
+      '<div class="rc-panell-graella"><section class="rc-panell-ingredients"><h3>Ingredients</h3>' + ingredients + '</section>' +
+      '<section class="rc-panell-preparacio"><h3>Preparació</h3>' +
+      (files.length ? files.join("") : '<p>No hi ha passos disponibles per a aquesta recepta.</p>') + '</section></div>';
+    panell.querySelector("[data-panell-tanca]").addEventListener("click", function () { panell.close(); });
+    panell.querySelector("[data-panell-imprimeix]").addEventListener("click", function () { window.print(); });
+    panell.addEventListener("close", function () { panell.remove(); });
+    doc.body.appendChild(panell);
+    panell.showModal();
+  }
+
   /* ---------- Mode cuina ---------- */
   var cuinaEl = null, abansFocus = null, inertes = [];
   function claveCuina() { return "receptari-cuina:" + (ID || location.pathname) + ":" + (API.titol ? API.titol() : ""); }
   function minDeText(t) { var m = /(\d+(?:[.,]\d+)?)\s*(?:[–-]\s*(\d+(?:[.,]\d+)?)\s*)?(min\b|minuts?\b|h\b|hores?\b)/i.exec(t || ""); if (!m) return null; var v = parseFloat((m[2] || m[1]).replace(",", ".")); return /^h/i.test(m[3]) ? v * 60 : v; }
   function obreCuina() {
-    var dades = { ing: API.ingredients() || [], pas: [] };
-    try { dades.pas = (API.passos ? API.passos() : null) || []; } catch (e) {}
-    if (!dades.pas.length) dades.pas = Array.prototype.map.call(doc.querySelectorAll("#timeline li, .tl li"), function (li) { var d = li.querySelector(".d"), t = li.querySelector(".t"); return { quan: d ? d.textContent.replace(/\s+/g, " ").trim() : "", t: (t || li).textContent.replace(/\s+/g, " ").trim(), min: null }; });
+    var dades = dadesRecepta();
     dades.pas.forEach(function (p) { if (!p.min && p.min !== 0) { var m = minDeText(p.t + " " + (p.det || "")); if (m && m <= 180) p.min = m; } });
     var k = claveCuina(), mem = store.jget(k, { m: [], p: 0 });
     var marcats = {}; (mem.m || []).forEach(function (x) { marcats[x] = 1; });

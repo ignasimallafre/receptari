@@ -317,12 +317,53 @@ html.rc-bloc .rc-temps{bottom:calc(var(--s1) + env(safe-area-inset-bottom,0px))}
 .rc-cuina:has(~ .rc-temps:not([hidden])) .rc-cuina-cos,html.rc-bloc:has(.rc-temps:not([hidden])) .rc-cuina-cos{padding-bottom:140px}
 @media (max-width:560px){.rc-cuina-cap{padding:var(--s0) var(--s1)}.rc-cuina-cos{padding:var(--s1)}.rc-cuina-tabs{padding:0 var(--s1)}.rc-cuina-tit .rc-ico-caixa{display:none}}
 
+/* ---------- Panell de recepta ---------- */
+.rc-panell{width:min(1200px,calc(100% - 24px));max-width:none;max-height:calc(100% - 24px);overflow:auto;
+  padding:var(--s2);border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);color:var(--ink)}
+.rc-panell::backdrop{background:rgb(24 22 17 / .6)}
+.rc-panell-cap{display:flex;flex-direction:row;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:var(--s1);margin-bottom:var(--s2)}
+.rc-panell-cap h2,.rc-panell-cap p{margin:0}
+.rc-panell-cap p{color:var(--muted)}
+.rc-panell-accions{display:flex;flex-wrap:wrap;gap:var(--s0)}
+.rc-panell-graella{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);border:1px solid var(--line)}
+.rc-panell-graella > section{min-width:0}
+.rc-panell-graella h3,.rc-panell-grup h4{margin:0;padding:8px 10px;background:var(--sunk);border-bottom:1px solid var(--line)}
+.rc-panell-grup h4{background:var(--accent-soft)}
+.rc-panell-grup ul{list-style:none;padding:0;margin:0}
+.rc-panell-grup li{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line)}
+.rc-panell-grup li b{font-family:var(--f-mono);text-align:right}
+.rc-panell-preparacio{border-inline-start:1px solid var(--line)}
+.rc-panell-preparacio > p{margin:10px}
+.rc-panell-passos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0;margin:0;list-style-position:inside}
+.rc-panell-passos li{padding:10px;border-inline-end:1px solid var(--line);border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.rc-panell-passos li:nth-child(4n){border-inline-end:0}
+.rc-panell-passos li::marker{font-family:var(--f-mono);color:var(--accent);font-weight:700}
+.rc-panell-passos li b,.rc-panell-passos small{color:var(--muted)}
+.rc-panell-passos p{margin:6px 0 0}
+@media screen and (max-width:900px){
+  .rc-panell-passos{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rc-panell-passos li:nth-child(2n){border-inline-end:0}
+}
+@media screen and (max-width:560px){
+  .rc-panell-graella,.rc-panell-passos{display:block}
+  .rc-panell-preparacio,.rc-panell-passos li{border-inline:0}
+}
+
 /* ---------- Impressió: una fitxa neta en paper ---------- */
 @media print{
   :root:not([data-a]):not([data-b]){--bg:#fff;--surface:#fff;--sunk:#fff;--ink:#000;--muted:#333;--line:#999;--field:#999;
     --accent:#222;--accent-soft:#eee;--accent-ink:#fff;--accent2:#222;--bar:#777;
     --bad:#000;--bad-soft:#fff;--warn:#000;--warn-soft:#fff;--info:#000;--info-soft:#fff;--shadow-1:none;color-scheme:light}
   @page{margin:14mm 12mm}
+  @page panell-recepta{size:A4 landscape;margin:12mm}
+  html:has(.rc-panell[open]){page:panell-recepta}
+  body:has(> .rc-panell[open]) > :not(.rc-panell){display:none!important}
+  .rc-panell[open]{position:static;inset:auto;display:block;width:auto;max-height:none;overflow:visible;
+    padding:0;margin:0;border:0;border-radius:0;font-size:10pt;background:#fff;color:#161616}
+  .rc-panell[open]::backdrop,.rc-panell-accions{display:none}
+  .rc-panell-graella{grid-template-columns:minmax(0,1fr) minmax(0,3fr)}
+  .rc-panell-graella h3,.rc-panell-grup h4{break-after:avoid}
+  .rc-panell-grup li,.rc-panell-passos li{break-inside:avoid}
   html{font-size:11pt}
   body{background:#fff;color:#000;padding:0!important;margin:0}
   .rc-accions,.rc-resum,.rc-temps,.rc-avis,.rc-cuina,.rc-detalls,.skip,.tabs,[role="tablist"],button,input[type=search],input[type=range],.lvl,.seg,.btnrow,.custom-tag,.toast,pre.txt,
