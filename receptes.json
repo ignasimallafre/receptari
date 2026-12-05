@@ -28,10 +28,10 @@
   "artefacte": "https://claude.ai/artifact/S8WnAJBVLy9SF9F6vXi2yh",
   "categoria": "Forn i pastisseria",
   "mesura": "Grams de farina",
-  "descripcio": "Barra, rodó i motlle abrioixat: % forner, prefermets i temps segons llevat, temperatura i nevera.",
+  "descripcio": "Barra, rodó i pa de motlle: % forner, prefermets i temps segons llevat, temperatura i nevera.",
   "afegit": "2026-10-20",
   "motor": "pa",
-  "entradeta": "Barra, rodó i motlle abrioixat amb percentatges de forner. Tria la farina, la hidratació i el prefermet; els temps es calculen segons el llevat i la temperatura, també amb el bloc a la nevera."
+  "entradeta": "Barra, rodó i pa de motlle amb percentatges de forner. Tria la farina, la hidratació i el prefermet; els temps es calculen segons el llevat i la temperatura, també amb el bloc a la nevera."
  },
  {
   "id": "coca-brioix",

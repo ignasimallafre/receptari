@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Obrador de pa</title>
 <!-- receptari:cap -->
-<meta name="description" content="Barra, rodó i motlle abrioixat: % forner, prefermets i temps segons llevat, temperatura i nevera.">
+<meta name="description" content="Barra, rodó i pa de motlle: % forner, prefermets i temps segons llevat, temperatura i nevera.">
 <meta name="theme-color" content="#2f5d46">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icones/icona.svg" type="image/svg+xml">
@@ -116,7 +116,7 @@ pre.txt{white-space:pre-wrap;font-family:var(--f-mono);font-size:.78rem;padding:
   <header>
     <div>
       <h1 id="pTitle">Obrador de pa</h1>
-      <p class="lede" id="pLede">Barra, rodó i motlle abrioixat amb percentatges de forner. Tria la farina, la hidratació i el prefermet; els temps es calculen segons el llevat i la temperatura, també amb el bloc a la nevera.</p>
+      <p class="lede" id="pLede">Barra, rodó i pa de motlle amb percentatges de forner. Tria la farina, la hidratació i el prefermet; els temps es calculen segons el llevat i la temperatura, també amb el bloc a la nevera.</p>
     </div>
     <div class="btnrow"><button type="button" class="primary" id="pdfBtn">Exportar fitxa PDF</button><span class="toast" id="pdfMsg" role="status"></span></div>
   </header>
@@ -228,7 +228,7 @@ pre.txt{white-space:pre-wrap;font-family:var(--f-mono);font-size:.78rem;padding:
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
-// ===== Pa: barra, rodó i motlle abrioixat =====
+// ===== Pa: barra, rodó i pa de motlle =====
 (function(){
 const nf=(n,d)=>(isFinite(n)?n:0).toLocaleString("ca-ES",{maximumFractionDigits:d,minimumFractionDigits:0});
 const hf=h=>{if(!isFinite(h))return "—";const H=Math.floor(h+1e-6),M=Math.round((h-H)*60/5)*5;return M===60?`${H+1} h`:H?`${H} h${M?" "+String(M).padStart(2,"0")+" min":""}`:`${M} min`;};
@@ -273,7 +273,7 @@ const DIMS=[["rus","Rústic"],["comp","Complexitat"],["tend","Tendresa"],["dol",
 
 const P0=(id,s)=>s.doses[id]||0;
 function hyd(s){return P0("aigua",s)+.87*P0("llet",s)+.75*P0("ou",s)+.16*P0("mantega",s)+.17*P0("mel",s);}
-function recHyd(s,tab){const base={barra:67,rodo:70,motlle:62}[tab];return base+.2*P0("integral",s)+.15*P0("segol",s)-.05*P0("espelta",s)+.05*P0("semola",s)+.4*P0("civada",s)+(s.p.tz?P0("farina",s)*0+s.p.tzPct*1.2:0);}
+function recHyd(s,tab){const base={barra:67,rodo:70,motlle:s.profile==="casa"?50:62}[tab];return base+.2*P0("integral",s)+.15*P0("segol",s)-.05*P0("espelta",s)+.05*P0("semola",s)+.4*P0("civada",s)+(s.p.tz?s.p.tzPct*1.2:0);}
 function sumPct(s){let t=0;for(const id in s.doses){if(id==="llevat")continue;t+=s.doses[id];}return t+P0("llevat",s)/YT[s.p.yt][0];}
 
 function model(s,tab){
@@ -338,7 +338,7 @@ function phasesPa(s,C,tab){
 function makeRecipe(tab){
   const isM=tab==="motlle";
   const R={
-    name:{barra:"Barra",rodo:"Rodó",motlle:"Motlle abrioixat"}[tab],
+    name:{barra:"Barra",rodo:"Rodó",motlle:"Pa de motlle"}[tab],
     lotTitle:"La pastada",calcTitle:"Massa, prefermet i temps",mixTitle:"Fórmula (% forner)",
     measure:{label:"Farina total",unit:"g",min:200,max:4000,step:50,def:{barra:500,rodo:750,motlle:450}[tab],k:.01,base:500,
       hint:(s,C)=>`Massa total ≈ <b class="num">${nf(C.dough,0)} g</b> · ${s.p.pcs} ${isM?(s.p.pcs>1?"motlles":"motlle"):(s.p.pcs>1?"peces":"peça")} de ≈ <b class="num">${nf(C.dough/s.p.pcs,0)} g</b>`},
@@ -431,7 +431,9 @@ function calcPa(s,tab){
     if(o.after>.1)rows.push(["Bloc que falta, a temperatura ambient",hf(o.after),true]);
     rows.push(["Aprest després de formar",hf(o.proof),true]);rows.push(["Total de pastar a forn",hf(o.total)]);}
   const DDT=isM?25:24,fr=isM?12:8;const Tw=(s.p.pf!=="none"?4:3)*DDT-s.p.Ta-s.p.Ta-fr-(s.p.pf!=="none"?s.p.pfT:0);
-  rows.push(["Aigua a",`${nf(Math.min(40,Math.max(2,Tw)),0)} °C`]);
+  C.liquidTemp=`${nf(Math.min(40,Math.max(2,Tw)),0)} °C`;
+  C.liquidName=isM&&g("aigua")===0&&g("llet")>0?"Llet":"Aigua";
+  rows.push([C.liquidName+" a",C.liquidTemp]);
   const oven=ovenPa(s,tab,dough/s.p.pcs);C.oven=oven;
   rows.push(["Forn",oven.t]);
   C.rows=rows;
@@ -484,7 +486,6 @@ function warnPa(s,C,tab){
     if(P0("segol",s)>25)w.push(["info","Amb més del 25% de sègol la molla queda densa i humida: deixa'l reposar 12 h abans de tallar."]);}
   if(isM){
     if(P0("mantega",s)>14||P0("ou",s)>18)w.push(["warn","Amb tanta mantega o ou ja és brioix. El motlle abrioixat va bé amb un 6–14% de mantega i fins a un 15% d'ou."]);
-    if(P0("mantega",s)<5)w.push(["info","Menys del 5% de mantega: més aviat un pa de motlle normal que abrioixat."]);
     if(P0("sucre",s)+P0("mel",s)>10)w.push(["warn","Més del 10% de sucre alenteix molt el llevat: puja'l un 20–30% o fes servir llevat sec osmotolerant."]);
     const per=C.dough/s.p.pcs;if(per>C.panDough*1.15)w.push(["bad",`Massa per motlle (${nf(per,0)} g) massa gran: vessarà. L'ideal són ≈${nf(C.panDough,0)} g. Usa «Ajusta la farina als motlles».`]);
     else if(per<C.panDough*.8)w.push(["warn",`Poca massa per al motlle (${nf(per,0)} g de ≈${nf(C.panDough,0)} g): quedarà baix.`]);
@@ -509,7 +510,7 @@ function tlPa(s,C,tab){
   if(s.p.pf!=="none"){const pf=C.pf;ev.push([0,`Prepara el ${PF[s.p.pf].split(" (")[0].toLowerCase()}: ${nf(pf.f,0)} g de farina, ${nf(pf.w,0)} g d'aigua${pf.s?`, ${nf(pf.s,1)} g de sal`:""} i ${nf(C.pfYg,2)} g de llevat. Tapa'l a ${s.p.pfT} °C.`]);t=s.p.pfH;}
   if(isM&&s.p.tz&&C.tz)ev.push([Math.max(0,t-.75)+(t?0:0),`Tangzhong: cou ${nf(C.tz[0],0)} g de farina amb ${nf(C.tz[1],0)} g de llet remenant fins que espesseixi (65 °C). Deixa'l refredar tapat.`]);
   if(isM&&s.p.tz&&C.tz&&!t)t=.75;
-  ev.push([t,`Pasta${s.p.pf!=="none"?" amb el prefermet":""}. Aigua a ${C.rows.find(r=>r[0]==="Aigua a")[1]}; massa a ≈${isM?25:24} °C.${isM?" Mantega quan faci vel.":""}`]);
+  ev.push([t,`Pasta${s.p.pf!=="none"?" amb el prefermet":""}. ${C.liquidName} a ${C.liquidTemp}; massa a ≈${isM?25:24} °C.${isM&&P0("mantega",s)>0?" Mantega quan faci vel.":""}`]);
   const t0=t+(isM?.4:.25);
   if(!isM&&hyd(s)>=68){const lim=s.p.cold?s.p.pre:o.bulk;const n=Math.min(3,Math.floor(lim/.5));for(let i=1;i<=n;i++)ev.push([t0+i*.5-.5+.5,`Plec ${i}: estira i plega la massa sobre ella mateixa (4 costats).`]);}
   if(!s.p.cold){
@@ -532,7 +533,13 @@ function tlPa(s,C,tab){
 const HOW={
   barra:["Si la massa és força hidratada, barreja farina i aigua 30 min abans (autòlisi) i afegeix-hi després la sal i el llevat.","Pasta 8–10 min fins que sigui llisa. Amb hidratacions altes, pasta poc i fes plecs durant el bloc.","Divideix sense desgasificar del tot, preforma rectangles enrotllats i deixa'ls reposar tapats.","Forma les barres plegant cap a tu i segellant; allarga-les rodant des del centre.","Fes 3–5 grenyes gairebé paral·leles amb una fulla. Vapor els primers 10 min: aboca un got d'aigua en una safata calenta.","Les últimes 2–3 min, obre la porta perquè surti el vapor i la crosta s'assequi."],
   rodo:["Pasta fins que la massa faci vel; si porta molt integral o sègol, pasta menys i fes-hi plecs.","Formar: plega les vores al centre, gira-la i tensa la superfície arrossegant-la cap a tu.","Cistell (banneton) enfarinat amb farina d'arròs: no s'enganxa.","Gira-la sobre paper de forn, fes un tall decidit de 1 cm i posa-la a l'olla de ferro calenta. El tapat fa el vapor.","Està cuit quan sona buit per sota i fa 96–98 °C a dins."],
-  motlle:["Barreja-ho tot menys la mantega (inclòs el tangzhong fred). Pasta fins que la massa faci vel.","Afegeix la mantega tova en 2–3 tandes i continua fins que torni a fer vel fi.","Divideix en 2 o 3 boles per motlle (estil shokupan): estira cada bola, enrotlla-la i col·loca-les al llarg del motlle.","Aprest fins que sobresurti 1–2 cm de la vora. Pinta amb ou batut amb un raig de llet si vols crosta brillant.","Desemmotlla'l en sortir del forn i refreda'l de costat sobre una reixa: si no, s'humiteja i s'enfonsa."]
+  motlle:s=>[
+    `Barreja-ho tot${P0("mantega",s)>0?" menys la mantega":""}${s.p.tz?" (inclòs el tangzhong fred)":""}. Pasta fins que la massa faci vel.`,
+    ...(P0("mantega",s)>0?["Afegeix la mantega tova en 2–3 tandes i continua fins que torni a fer vel fi."]:[]),
+    "Divideix en 2 o 3 boles per motlle: estira cada bola, enrotlla-la i col·loca-les al llarg del motlle.",
+    "Deixa que la massa pugi fins que sobresurti 1–2 cm de la vora del motlle.",
+    "Desemmotlla'l en sortir del forn i refreda'l de costat sobre una reixa."
+  ]
 };
 const PROFILES={
   barra:{
@@ -548,6 +555,8 @@ const PROFILES={
     espelta:{name:"Espelta",desc:"50% espelta, pastat curt",d:{farina:50,espelta:50,aigua:68,sal:2,llevat:1},p:{tgt:5}}
   },
   motlle:{
+    classic:{name:"Pa de motlle clàssic",desc:"Molla suau per a sandvitxos, amb aigua i mantega",n:500,d:{farina:100,aigua:64,mantega:5,sucre:4,sal:2,llevat:2},p:{tz:false,tgt:4}},
+    casa:{name:"Pa de motlle de casa",desc:"Amb llet, tangzhong del 5% i sense ou",n:500,d:{farina:100,llet:64,sucre:8,mantega:4,sal:2,llevat:2.4},p:{tz:true,tzPct:5,tgt:4}},
     abrioixat:{name:"Motlle abrioixat",desc:"Mantega 10%, ou i tangzhong: tendre però no brioix",d:{farina:100,llet:50,aigua:15,mantega:10,sucre:7,ou:10,sal:1.8,llevat:2.4},p:{tz:true,tzPct:5,tgt:3.5}},
     shokupan:{name:"Shokupan",desc:"Estil japonès: tangzhong 7%, llet en pols, sense ou",d:{farina:100,llet:60,aigua:15,mantega:8,sucre:8,lletpols:4,sal:1.8,llevat:2.2},p:{tz:true,tzPct:7,tgt:3.5}},
     integral:{name:"Integral suau",desc:"30% integral, mel i oli",d:{farina:70,integral:30,llet:40,aigua:30,mel:5,mantega:6,sal:1.9,llevat:2.2},p:{tz:false,tgt:3.5}},
@@ -557,7 +566,7 @@ const PROFILES={
 
 window.PAGE={
   key:"pa-casola",title:"Obrador de pa",titleShort:"PA",
-  lede:"Barra, rodó i motlle abrioixat amb percentatges de forner. Tria la farina, la hidratació i el prefermet, i calcula els temps segons el llevat i la temperatura, també amb el bloc a la nevera.",
+  lede:"Barra, rodó i pa de motlle amb percentatges de forner. Tria la farina, la hidratació i el prefermet, i calcula els temps segons el llevat i la temperatura, també amb el bloc a la nevera.",
   where:{S:"Súper",B:"Botiga especialitzada / molí",C:"De casa"},
   ing:ING,tabOrd:["barra","rodo","motlle"],
   recipes:{barra:makeRecipe("barra"),rodo:makeRecipe("rodo"),motlle:makeRecipe("motlle")},

@@ -111,6 +111,7 @@ document.addEventListener("DOMContentLoaded",function(){
   const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const nf=(n,d)=>Number(n).toLocaleString("ca-ES",{maximumFractionDigits:d});
   const L=[...RECEPTES].sort((a,b)=>a.titol.localeCompare(b.titol,"ca"));
+  const normalitzaCerca=t=>t.toLocaleLowerCase("ca").normalize("NFD").replace(/\p{M}/gu,"");
   const base=f=>f.replace(/\.html$/,"");
   const troba=h=>L.find(r=>r.id===h||base(r.fitxer)===h);
   const grups=arr=>{const m=new Map();arr.forEach(r=>{const c=r.categoria||"Altres";if(!m.has(c))m.set(c,[]);m.get(c).push(r)});return [...m.entries()].sort((a,b)=>a[0].localeCompare(b[0],"ca"))};
@@ -167,8 +168,8 @@ document.addEventListener("DOMContentLoaded",function(){
 
   /* ---- navegació ---- */
   function llista(){
-    const t=q.trim().toLowerCase();
-    const arr=L.filter(r=>!t||(r.titol+" "+r.categoria+" "+r.descripcio).toLowerCase().includes(t));
+    const t=normalitzaCerca(q.trim());
+    const arr=L.filter(r=>normalitzaCerca([r.titol,r.categoria,r.descripcio].join(" ")).includes(t));
     $("#llista").innerHTML=`<a class="it it-compra" href="#compra"${vista==="compra"?' aria-current="page"':""}>${RC.ui("compra")}Llista de la compra<span class="n" id="ncompra"></span></a>`+
       (arr.length?grups(arr).map(([c,rs])=>`<div class="cat"><h2>${esc(c)}</h2><ul>${rs.map(r=>`<li><a class="it" href="#${esc(r.id)}"${actual&&actual.id===r.id?' aria-current="page"':""}>${RC.icona(r.id)}${esc(r.titol)}</a></li>`).join("")}</ul></div>`).join(""):'<p class="buit">Cap recepta coincideix amb la cerca.</p>');
     compte();
