@@ -64,6 +64,34 @@ function model(s){
   else if(pf!=="none"){const yp=1.5*Math.pow(s.p.pfH*rate(s.p.pfT)/2.04,-1/.6)*PFY[pf];o.pfYraw=yp;o.pfY=Math.min(2,Math.max(.02,yp));}
   return o;
 }
+// horari: amb hora d'inici i d'enfornar es calculen el llevat i les hores de nevera
+function fitSchedule(s,avail){
+  const pf=s.p.pf&&s.p.pf!=="none",tS=Math.max(pf?s.p.pfH:0,s.p.tz?.75:0),A=avail-tS-.5;
+  const out={avail,A,tS,status:"ok"};
+  if(!(avail>0)){out.status="invalid";return out;}
+  const cl=(y,patch)=>({n:s.n,doses:Object.assign({},s.doses,{llevat:y}),p:Object.assign({},s.p,patch)});
+  const bis=(f,tgt,lo,hi)=>{for(let i=0;i<45;i++){const m=(lo+hi)/2;if(f(m)>tgt)lo=m;else hi=m;}return (lo+hi)/2;};
+  const warm=y=>model(cl(y,{cold:false})).total;
+  // amb nevera: les hores mínimes perquè el bloc estigui fet en sortir (mai menys de 4 h)
+  const coldF=y=>{let lo=0,hi=96;for(let i=0;i<40;i++){const m=(lo+hi)/2,o=model(cl(y,{cold:true,fH:m}));if(o.p>=o.share)hi=m;else lo=m;}const fH=Math.max(4,hi);return {fH,total:model(cl(y,{cold:true,fH})).total};};
+  const cold=u=>coldF(u).total,YMIN=.5,YMAX=6;let y;
+  // nevera si hi ha temps i no cal passar del 4,5 % de llevat; si no, un sol dia
+  const coldOK=A>=6&&cold(YMAX)<=A;
+  out.mode=coldOK&&(A>=10||bis(cold,A,YMIN,YMAX)<=4.5)?"cold":"warm";
+  if(A<=0){out.status="curt";y=YMAX;s.p.cold=false;}
+  else if(out.mode==="warm"){
+    if(warm(YMAX)>A){y=YMAX;out.status="curt";}else if(warm(YMIN)<A){y=YMIN;out.status="llarg";}else y=bis(warm,A,YMIN,YMAX);
+    y=Math.round(y*10)/10;s.p.cold=false;s.p.tgt=Math.min(10,Math.max(2,A));
+  }else{
+    if(cold(YMIN)<A){y=YMIN;out.status="llarg";}else y=bis(cold,A,YMIN,YMAX);
+    y=Math.round(y*10)/10;
+    const tot=h=>model(cl(y,{cold:true,fH:h})).total;let lo=0,hi=120;for(let i=0;i<45;i++){const m=(lo+hi)/2;if(tot(m)>A)hi=m;else lo=m;}
+    s.p.cold=true;s.p.fH=(lo+hi)/2;
+  }
+  s.doses.llevat=y;
+  const o=model(s);out.y=y;out.bake=tS+.5+o.total;out.dev=out.bake-avail;out.o=o;
+  return out;
+}
 function solve(s){
   const o=model(s);let FULLb;
   if(s.p.cold){const H=s.p.fH,cool=Math.min(4,H),Tf=s.p.Tf;FULLb=(s.p.pre*o.ra+cool*rate((s.p.Ta+Tf)/2)+Math.max(0,H-cool)*rate(Tf))/o.share/o.E;}
@@ -76,12 +104,14 @@ function solve(s){
 // la safata mana: en canviar safata, gruix o nombre de coques, la farina s'ajusta perquè hi càpiga
 function fitFlour(s){const [w,l]=TRAY[s.p.tray];const dens={f:.55,m:.75,g:.95}[s.p.thick];const sum=doughSum(s);
   const f=w*l*dens*s.p.pcs/(sum/100);s.n=Math.min(3000,Math.max(200,Math.round(f/10)*10));}
+const clockAt=(s,h)=>{const d=new Date(s.start);d.setTime(d.getTime()+h*36e5);return d;};
+const hhmm=d=>d.toLocaleTimeString("ca-ES",{hour:"2-digit",minute:"2-digit"});
 const R={
   name:"Coca de brioix",lotTitle:"La pastada",calcTitle:"Massa, safata i temps",mixTitle:"Fórmula (% forner)",
   measure:{label:"Farina",unit:"g",min:200,max:3000,step:50,def:600,k:.01,base:500,
     hint:(s,C)=>`Massa ≈ <b class="num">${nf(C.dough,0)} g</b> · ${s.p.pcs} ${s.p.pcs>1?"coques":"coca"} de ≈ <b class="num">${nf(C.dough/s.p.pcs,0)} g</b>`},
   pct:true,perLabel:"% forner",totLabel:"Grams",
-  fam:FAM,famOrd:FAMORD,ing:ING.map(a=>a[0]),req:["farina","sal","llevat","mantega","sucre"],derived:["farina"],derive:s=>{s.doses.farina=100;},noLevel:["fa","li"],famMax:{ar:3,co:4},
+  fam:FAM,famOrd:FAMORD,ing:ING.map(a=>a[0]),req:["farina","sal","llevat","mantega","sucre"],derived:s=>s.end&&s.fit&&s.fit.status!=="invalid"?["farina","llevat"]:["farina"],derive:s=>{s.doses.farina=100;},noLevel:["fa","li"],famMax:{ar:3,co:4},
   amount:(x,v,s,K)=>x.id==="llevat"?v*K/YT[s.p.yt][0]:v*K,
   fmtTot:(x,a,s)=>{if(x.id==="llevat")return `${nf(a,1)} g <span class="eqh">${YT[s.p.yt][1]}</span>`;let t=a<10?nf(a,1)+" g":nf(Math.round(a),0)+" g";if(x.eq){const n=Math.max(.5,Math.round(a/x.eq[2]*2)/2);t+=` <span class="eqh">(≈${nf(n,1)} ${n===1?x.eq[0]:x.eq[1]})</span>`;}return t;},
   per:(x,v)=>x.id==="llevat"?`${nf(v,1)} % fresc`:nf(v,v<1?2:v<10?1:0)+" %",
@@ -99,13 +129,13 @@ const R={
     {id:"yt",label:"Tipus de llevat",type:"select",def:"fresc",opts:[["fresc","Fresc (pastilla)"],["instant","Sec instantani (÷3)"],["actiu","Sec actiu (÷2)"]],noCustom:true},
     {id:"Ta",label:"Temperatura de la cuina",type:"range",min:16,max:30,step:1,def:22,fmt:v=>v+" °C",group:"tl"},
     {id:"Tp",label:"Temperatura de l'aprest",type:"range",min:20,max:30,step:1,def:26,fmt:v=>v+" °C",group:"tl",hint:"El forn apagat amb un bol d'aigua bullint fa ≈26–28 °C. No passis de 28: la mantega es fon."},
-    {id:"cold",label:"Bloc a la nevera (recomanat: es forma millor)",type:"check",def:true,group:"tl"},
+    {id:"cold",label:"Bloc a la nevera (recomanat: es forma millor)",type:"check",def:true,group:"tl",show:s=>!s.end},
     {id:"pre",label:"Bloc a temperatura ambient abans de la nevera",type:"range",min:0,max:2,step:.25,def:.75,fmt:hf,show:s=>s.p.cold,group:"tl"},
-    {id:"fH",label:"Hores a la nevera",type:"range",min:6,max:48,step:1,def:12,fmt:v=>v+" h",show:s=>s.p.cold,group:"tl"},
+    {id:"fH",label:"Hores a la nevera",type:"range",min:6,max:48,step:1,def:12,fmt:v=>v+" h",show:s=>s.p.cold&&!s.end,group:"tl"},
     {id:"Tf",label:"Temperatura de la nevera",type:"range",min:2,max:8,step:1,def:4,fmt:v=>v+" °C",show:s=>s.p.cold,group:"tl"},
-    {id:"tgt",label:"Vull que la fermentació duri",type:"range",min:2,max:10,step:.5,def:4,fmt:hf,show:s=>!s.p.cold,group:"tl",noCustom:true}
+    {id:"tgt",label:"Vull que la fermentació duri",type:"range",min:2,max:10,step:.5,def:4,fmt:hf,show:s=>!s.p.cold&&!s.end,group:"tl",noCustom:true}
   ],
-  actions:[{id:"solve",label:"Ajusta el llevat a aquest horari",group:"tl",run:s=>solve(s)},
+  actions:[{id:"solve",label:"Ajusta el llevat a aquest horari",group:"tl",show:s=>!s.end,run:s=>solve(s)},
     {id:"fit",label:"Torna a ajustar la farina a la safata",run:s=>{fitFlour(s);return "Farina ajustada a "+s.n+" g";}}],
   dims:[["mant","Mantegós"],["dol","Dolç"],["ou","Ou"],["arom","Aromàtic"],["esp","Especiat"],["cru","Cruixent"]],dimMax:10,
   flavExtra:(s,C,F)=>{if(s.p.tz)F.mant+=1;},
@@ -136,19 +166,19 @@ const R={
       rows.push(["Maduració",`${hf(s.p.pfH)} a ${s.p.pfT} °C`]);}
     rows.push(["§","Temps (estimació)"]);
     if(!s.p.cold){rows.push(["Bloc a "+s.p.Ta+" °C",hf(o.bulk),true]);rows.push(["Aprest a "+s.p.Tp+" °C",hf(o.proof),true]);rows.push(["Total de pastar a forn",hf(o.total)]);}
-    else{rows.push(["Bloc abans de la nevera",hf(o.pre)]);rows.push(["Nevera",`${s.p.fH} h a ${s.p.Tf} °C`]);rows.push(["Bloc fet en sortir",nf(Math.min(o.p/o.share,9)*100,0)+" %",o.over||o.under]);
+    else{rows.push(["Bloc abans de la nevera",hf(o.pre)]);rows.push(["Nevera",`${hf(s.p.fH)} a ${s.p.Tf} °C`,!!s.end]);rows.push(["Bloc fet en sortir",nf(Math.min(o.p/o.share,9)*100,0)+" %",o.over||o.under]);
       if(o.after>.1)rows.push(["Bloc que falta, a temperatura ambient",hf(o.after),true]);rows.push(["Aprest a "+s.p.Tp+" °C (massa freda)",hf(o.proof),true]);rows.push(["Total",hf(o.total)]);}
     const Tl=Math.min(30,Math.max(1,3*24-2*s.p.Ta-16));rows.push(["Llet a",nf(Tl,0)+" °C"]);
     const mm=per/area/.9*10;const min=Math.round(12+mm*.6);C.oven={T:185,min,t:`185 °C, ${min}–${min+4} min`};
     rows.push(["Forn",C.oven.t]);
     C.rows=rows;
     C.note=`Model: llevat fresc ${nf(o.y,1)} %; el sucre i la mantega l'alenteixen ×${nf(o.E,2)}. L'aprest acaba quan la massa ha doblat i, en tocar-la, l'empremta torna a pujar a poc a poc.`;
-    C.summary=`${nf(dough,0)} g de massa · ${s.p.pcs} × ${nf(per,0)} g en safata ${w}×${l} · mantega ${nf(P0("mantega",s),0)}% · ${s.p.pf&&s.p.pf!=="none"?pfNom(s).toLowerCase()+" "+s.p.pfPct+"% · ":""}${s.p.cold?"bloc en fred "+s.p.fH+" h":"fermentació "+hf(o.total)} · ${C.oven.t}`;
+    C.summary=`${nf(dough,0)} g de massa · ${s.p.pcs} × ${nf(per,0)} g en safata ${w}×${l} · mantega ${nf(P0("mantega",s),0)}% · ${s.p.pf&&s.p.pf!=="none"?pfNom(s).toLowerCase()+" "+s.p.pfPct+"% · ":""}${s.p.cold?"bloc en fred "+hf(s.p.fH):"fermentació "+hf(o.total)} · ${C.oven.t}`;
     return C;
   },
   rec:s=>({title:"Farina recomanada",main:"Farina de força W 300–350 (Manitoba o «gran fuerza»)",sub:"12,5–14% de proteïna",why:"Amb un 30–45% de mantega i molt sucre, només un gluten fort fa la xarxa que reté el gas i dona la molla filosa i flonja."}),
   warn:(s,C)=>{
-    const w=[];const o=C.m;const h=hyd(s),rh=54+(s.p.tz?s.p.tzPct*1.2:0);
+    const w=[];const o=C.m;const fi=s.fit;const h=hyd(s),rh=54+(s.p.tz?s.p.tzPct*1.2:0);
     if(C.pf){if(C.pf.ou>0)w.push(["info",`${pfNom(s)} amb ou: no hi ha prou llet, i per això hi van ${nf(C.pf.ou,0)} g de l'ou batut. Funciona bé en un brioix.`]);if(C.pf.falta>1)w.push(["bad",`${pfNom(s)}: necessita ${nf(C.pf.falta,0)} g més de líquid del que hi ha a la fórmula${s.p.tz?" (el tangzhong ja se'n queda una part)":""}. Puja la llet, baixa el % de prefermentat o treu el tangzhong.`]);
       if(o.pfYraw!=null&&o.pfYraw<.02)w.push(["warn",`${pfNom(s)} massa llarg per a ${s.p.pfT} °C: necessitaria menys llevat del que es pot pesar. Fes-lo a la nevera o escurça les hores.`]);
       if(o.pfYraw!=null&&o.pfYraw>2)w.push(["warn",`${pfNom(s)} massa curt per a ${s.p.pfT} °C: no madurarà. Allarga'l o fes-lo més calent.`]);
@@ -177,10 +207,23 @@ const R={
     if(P0("azahar",s)>2)w.push(["warn","La flor de taronger, per sobre del 2%, recorda el sabó."]);
     if(P0("anis",s)&&P0("cardamom",s))w.push(["info","Anís i cardamom competeixen: tria'n un."]);
     if(P0("lletpols",s)>5)w.push(["info","Molta llet en pols enfosqueix molt la crosta: baixa 5 °C el forn."]);
+    if(s.start){const o2=C.m,pfx=s.p.pf&&s.p.pf!=="none",t0=Math.max(pfx?s.p.pfH:0,s.p.tz?.75:0)+.5;
+      const tf=s.p.cold?t0+s.p.pre+s.p.fH:t0+o2.bulk,d=clockAt(s,tf),hh=d.getHours()+d.getMinutes()/60;
+      if(isFinite(hh)&&(hh>=23.5||hh<5.5))w.push(["warn",`Amb aquest horari has de ${s.p.cold?"treure la massa de la nevera i formar la coca":"formar la coca"} a les ${hhmm(d)}, de nit. Si no et va bé, mou l'hora d'inici o la d'enfornar.`]);}
+    if(fi&&fi.status==="curt")w.push(["bad",`No hi ha temps: amb el màxim de llevat (6 %) necessites ${hf(fi.bake)} des de l'inici fins al forn i en tens ${hf(fi.avail)}. Enforna més tard o comença abans.`]);
+    if(fi&&fi.status==="llarg")w.push(["warn",`Horari massa llarg per a una sola fermentació: amb el mínim de llevat (0,5 %) la massa es passaria. Comença més tard, o fes un poolish o una biga.`]);
+    if(fi&&fi.status==="ok"&&fi.y>=4.5)w.push(["info",`Per arribar a l'hora cal molt llevat (${nf(fi.y,1)} %): la coca tindrà gust de llevat. Si pots, comença abans.`]);
+    if(fi&&fi.status==="ok"&&fi.y<=.8)w.push(["info",`Amb tan poc llevat (${nf(fi.y,1)} %) cal una balança de precisió (0,1 g) o diluir-lo en aigua; amb un poolish seria més fàcil.`]);
+    if(fi&&fi.status==="ok"&&Math.abs(fi.dev)>.17)w.push(["info",`L'arrodoniment del llevat fa que enfornis uns ${Math.round(Math.abs(fi.dev)*60)} min ${fi.dev>0?"més tard":"abans"} de l'hora demanada.`]);
+    if(fi&&fi.mode==="warm"&&fi.status==="ok")w.push(["info","Amb menys de 8 h entre l'inici i el forn no val la pena la nevera: es fa en un sol dia i la massa és més tova de formar."]);
     w.push(["info","Afegeix la mantega freda però mal·leable, a daus, quan la massa ja faci vel. La massa no ha de passar de 26 °C."]);
     return w;
   },
-  tl:{mode:"h",startLabel:"Comences (dia i hora)",defTime:"18:00"},
+  tl:{mode:"h",startLabel:"Comences (dia i hora)",defTime:"18:00",endLabel:"Vull enfornar a (opcional)",endPresets:["07:00","10:00"],fit:fitSchedule,
+    fitNote:s=>{const f=s.fit;if(!s.end)return "Posa l'hora d'enfornar i la calculadora tria el llevat i les hores de nevera perquè hi arribis.";
+      if(!f||f.status==="invalid")return "L'hora d'enfornar ha de ser posterior a la d'inici.";
+      const g=s.n*s.doses.llevat/100/YT[s.p.yt][0];
+      return `Calculat per al teu horari: llevat ${nf(s.doses.llevat,1)} % (${g<10?nf(g,1):nf(Math.round(g),0)} g ${YT[s.p.yt][1]})`+(f.mode==="cold"?` i ${hf(s.p.fH)} de nevera a ${s.p.Tf} °C.`:`, sense nevera (bloc i aprest d'una sola tirada).`);}},
   timeline:(s,C)=>{
     const o=C.m;const ev=[];let t=0;
     if(C.pf){const p=C.pf;const liq=[p.ll>0?nf(p.ll,0)+" g de llet":"",p.ai>0?nf(p.ai,0)+" g d'aigua":"",p.ou>0?nf(p.ou,0)+" g d'ou batut":""].filter(Boolean).join(", ");

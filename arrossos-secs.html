@@ -197,6 +197,11 @@ pre.txt{white-space:pre-wrap;font-family:var(--f-mono);font-size:.78rem;padding:
         <section class="panel" aria-labelledby="h-tl">
           <h2 id="h-tl">Cronologia</h2>
           <label class="f"><span id="startLbl">Comences</span><input type="datetime-local" id="startDate"></label>
+          <div class="params" id="endWrap" hidden>
+            <label class="f"><span id="endLbl">Vull enfornar a</span><input type="datetime-local" id="endDate"></label>
+            <div class="btnrow" id="endBtns"></div>
+            <p class="note" id="fitNote" hidden></p>
+          </div>
           <div class="params" id="paramsTl"></div>
           <ol class="tl" id="timeline"></ol>
         </section>
@@ -466,7 +471,7 @@ const S={tab:P.tabOrd[0],tabs:{}};
 const R=()=>P.recipes[S.tab];
 const st=()=>S.tabs[S.tab];
 function freshState(k){
-  const r=P.recipes[k];const s={n:r.measure.def,p:{},doses:{},profile:r.def,custom:false,lvl:{},start:null};
+  const r=P.recipes[k];const s={n:r.measure.def,p:{},doses:{},profile:r.def,custom:false,lvl:{},start:null,end:""};
   for(const q of (r.params||[]))s.p[q.id]=q.def;
   return s;
 }
@@ -480,12 +485,15 @@ function loadProfile(k){
 }
 function setLevel(f,l){
   const s=st(),r=R();
-  const items=I.filter(x=>x.fam===f&&x.id in s.doses&&!(r.derived||[]).includes(x.id));const n=items.length;if(!n)return;
+  const items=I.filter(x=>x.fam===f&&x.id in s.doses&&!derivedOf(r,s).includes(x.id));const n=items.length;if(!n)return;
   const k=n>2?Math.sqrt(2/n):1;
   for(const x of items){let v=x.typ*LVL[l][1]*k;v=Math.min(x.max,Math.max(x.min,Math.round(v/x.step)*x.step));s.doses[x.id]=+v.toFixed(4);}
   s.lvl[f]=l;
 }
-function derive(){const r=R();if(r.derive)r.derive(st());}
+const derivedOf=(r,s)=>typeof r.derived==="function"?r.derived(s):(r.derived||[]);
+function derive(){const r=R(),s=st();if(r.derive)r.derive(s);
+  // horari: amb hora d'inici i d'enfornar, la recepta calcula el llevat i les hores de nevera
+  if(r.tl&&r.tl.fit){if(s.end&&s.start){const h=(new Date(s.end)-new Date(s.start))/36e5;s.fit=isFinite(h)?r.tl.fit(s,h):null;}else s.fit=null;}}
 
 // ---------- quantitats ----------
 function K(x){const r=R(),s=st(),m=r.measure;
@@ -558,7 +566,7 @@ function renderRec(C){
   b.innerHTML=`<h3>${rec.title}</h3><b>${rec.main}</b>${rec.sub?`<span class="num" style="font-size:.82rem">${rec.sub}</span>`:""}<span class="why">${rec.why}</span>`;
 }
 function renderMix(){
-  const r=R(),s=st();const der=r.derived||[];
+  const r=R(),s=st();const der=derivedOf(r,s);
   $("h-mix").textContent=r.mixTitle||"Ingredients";
   let h=`<div class="mrow head"><span>Ingredient</span><span>Dosi</span><span style="text-align:right">${r.perLabel}</span><span style="text-align:right">${r.totLabel||"Total"}</span><span></span></div>`;
   for(const f of r.famOrd){
@@ -625,9 +633,17 @@ function evDate(o){const d=addOff(startDate(),o);return mode()==="d"?fdD(d):`${f
 function events(C){const T=R().timeline(st(),C);T.ev.sort((a,b)=>a[0]-b[0]);return T;}
 function renderTimeline(C){
   $("startLbl").textContent=R().tl.startLabel||"Comences";
+  renderEnd();
   const T=events(C);
   $("timeline").innerHTML=T.ev.map(([o,t])=>`<li><span class="d">${evDate(o)}<small>${offLbl(o)}</small></span><span class="t">${t}</span></li>`).join("")+
     (T.tail||[]).map(([a,b])=>`<li><span class="d" style="color:var(--muted)">${a}</span><span class="t">${b}</span></li>`).join("");
+}
+function renderEnd(){
+  const r=R(),s=st(),can=!!(r.tl&&r.tl.fit);$("endWrap").hidden=!can;if(!can)return;
+  $("endLbl").textContent=r.tl.endLabel||"Vull enfornar a";
+  const ed=$("endDate");if(document.activeElement!==ed)ed.value=s.end||"";
+  $("endBtns").innerHTML=(r.tl.endPresets||[]).map(h=>`<button type="button" data-endp="${h}">A les ${h.replace(/^0/,"")}</button>`).join("")+(s.end?'<button type="button" class="ghost" data-endp="">Esborra</button>':"");
+  const n=r.tl.fitNote?r.tl.fitNote(s):"";const fn=$("fitNote");fn.hidden=!n;fn.textContent=n;
 }
 function phasesOf(C){const r=R();return r.phases?r.phases(st(),C)||[]:[];}
 function renderPhases(C){const F=phasesOf(C);$("fasesPanel").hidden=F.length<2;if(F.length<2)return;if(R().phasesNote&&$("fasesNote"))$("fasesNote").textContent=R().phasesNote;
@@ -641,7 +657,7 @@ function render(){
   const s=st();
   renderTabs();renderMeasure();renderParams();renderProfiles();
   const C=computeAll();renderMix();renderCatalog();renderComputedWith(C);
-  const sd=$("startDate");sd.type=mode()==="d"?"date":"datetime-local";sd.value=mode()==="d"?(s.start||"").slice(0,10):(s.start||"");
+  const sd=$("startDate");sd.type=mode()==="d"?"date":"datetime-local";if(document.activeElement!==sd)sd.value=mode()==="d"?(s.start||"").slice(0,10):(s.start||"");
   renderHow();
 }
 function renderComputed(){const C=computeAll();updateRowValues();renderComputedWith(C);}
@@ -659,6 +675,10 @@ function markCustom(){const s=st();if(!s.custom){s.custom=true;$("customTag").hi
 document.addEventListener("click",e=>{
   const s=st(),r=R();
   const tb=e.target.closest("[data-tab]");if(tb){showTab(tb.dataset.tab);return;}
+  const ep=e.target.closest("[data-endp]");if(ep){const v=ep.dataset.endp;
+    if(!v)s.end="";else{const [H,M]=v.split(":").map(Number),lim=new Date(startDate().getTime()+3*36e5),d=new Date(lim);d.setHours(H,M,0,0);if(d<=lim)d.setDate(d.getDate()+1);
+      const z=n=>String(n).padStart(2,"0");s.end=`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`;}
+    render();return;}
   const p=e.target.closest("[data-prof]");if(p){loadProfile(p.dataset.prof);return;}
   const ac=e.target.closest("[data-act]");if(ac){const a=(r.actions||[]).find(z=>z.id===ac.dataset.act);if(a){const m=a.run(s,lastC);markCustom();render();if(m)flash(m);}return;}
   const lv=e.target.closest("[data-lvl]");if(lv){const [f,l]=lv.dataset.lvl.split(":");setLevel(f,l);markCustom();render();return;}
@@ -675,7 +695,8 @@ document.addEventListener("input",e=>{
     if(q.type==="select"||q.type==="check"||q.rerender){if(q.onSet)q.onSet(s,v);render();}else{if(q.onSet)q.onSet(s,v);renderComputed();}
     return;}
   if(t.id==="mVal"){const m=r.measure;const n=parseFloat(t.value);if(isNaN(n))return;s.n=Math.min(m.max,Math.max(m.min,n));renderComputed();return;}
-  if(t.id==="startDate"){s.start=t.value;renderComputed();return;}
+  if(t.id==="startDate"){s.start=t.value;if(s.end)render();else renderComputed();return;}
+  if(t.id==="endDate"){s.end=t.value;render();return;}
 });
 $("mMinus").onclick=()=>{const m=R().measure,s=st();s.n=Math.max(m.min,+(s.n-m.step).toFixed(3));$("mVal").value=s.n;renderComputed();};
 $("mPlus").onclick=()=>{const m=R().measure,s=st();s.n=Math.min(m.max,+(s.n+m.step).toFixed(3));$("mVal").value=s.n;renderComputed();};
