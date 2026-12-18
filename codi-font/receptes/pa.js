@@ -88,7 +88,7 @@ function phasesPa(s,C,tab){
   const fl={};for(const a of ING)if(a[1]==="fa"&&P0(a[0],s)>0)fl[a[0]]=g(a[0]);
   let aigua=g("aigua"),llet=g("llet"),sal=g("sal");
   if(C.pf){const p=C.pf,it=[[NOM.farina,fq(p.f)],["Aigua",fq(p.w)]];if(p.s)it.push(["Sal",fq(p.s)]);it.push([`Llevat ${yt[1]}`,(C.pfYg<.3?nf(C.pfYg,2):nf(C.pfYg,1))+" g"]);
-    out.push({t:PF[s.p.pf].split(" (")[0],quan:`Abans: ${s.p.pfH} h a ${s.p.pfT} °C`,items:it});fl.farina=(fl.farina||0)-p.f;aigua-=p.w;sal-=p.s||0;}
+    out.push({t:PF[s.p.pf].split(" (")[0],quan:`Abans: ${s.p.pfH} h a ${s.p.pfT} °C`,items:it});fl.farina=(fl.farina||0)-p.f;const fromW=Math.min(Math.max(0,aigua),p.w);aigua-=fromW;llet-=p.w-fromW;sal-=p.s||0;}
   if(isM&&C.tz){const [tf,tl]=C.tz,ll=Math.min(llet,tl),ai=tl-ll,it=[[NOM.farina,fq(tf)]];if(ll>0)it.push(["Llet",fq(ll)]);if(ai>0)it.push(["Aigua",fq(ai)]);
     out.push({t:"Tangzhong",quan:"Cou-ho remenant fins a 65 °C i deixa-ho refredar tapat",items:it});fl.farina=(fl.farina||0)-tf;llet-=ll;aigua-=ai;}
   if(out.length<1)return [];
@@ -170,7 +170,8 @@ function calcPa(s,tab){
   const rows=[];const C={m:o,sum,dough};
   rows.push(["§","Massa"]);
   rows.push(["Hidratació"+(isM?" efectiva":""),nf(hyd(s),1)+" %",true]);
-  if(isM)rows.push(["Aigua + llet",nf(g("aigua")+g("llet"),0)+" g"]);
+  if(isM)rows.push(["Aigua + llet (total)",nf(g("aigua")+g("llet"),0)+" g · "+nf(P0("aigua",s)+P0("llet",s),0)+" % de la farina"]);
+  if(isM&&P0("llet",s)>0)rows.push(["La llet és un 87 % aigua",`${nf(P0("aigua",s)+P0("llet",s),0)} % de líquid → ${nf(hyd(s),0)} % d'hidratació efectiva`]);
   rows.push(["Massa total",nf(dough,0)+" g"]);
   rows.push([isM?"Massa per motlle":"Pes per peça",nf(dough/s.p.pcs,0)+" g",true]);
   rows.push([`Llevat ${YT[s.p.yt][1]} (massa)`,nf(yeastG(s,o.y,F),1)+" g"]);
@@ -256,7 +257,9 @@ function warnPa(s,C,tab){
     if(o.pfYraw<.02)w.push(["warn",`El prefermet a ${s.p.pfT} °C durant ${s.p.pfH} h necessitaria menys llevat del que es pot pesar. Fes-lo a la nevera o escurça les hores.`]);
     if(o.pfYraw>2)w.push(["warn","Prefermet massa curt per a aquesta temperatura: no madurarà. Allarga'l o fes-lo més calent."]);
     if(s.p.pf==="poolish"&&s.p.pfPct>50)w.push(["warn","Més del 50% de la farina en poolish: massa molt extensible i una mica àcida."]);
-    if(C.pf&&C.pf.w>P0("aigua",s)*s.n/100)w.push(["bad","El prefermet necessita més aigua de la que hi ha a la fórmula. Puja l'aigua o baixa el % de prefermet."]);
+    if(C.pf){const liq=(P0("aigua",s)+P0("llet",s))*s.n/100,need=C.pf.w+(isM&&s.p.tz&&C.tz?C.tz[1]:0);
+      if(need>liq+.5)w.push(["bad","Entre el prefermet"+(isM&&s.p.tz?" i el tangzhong":"")+" es necessita més líquid del que hi ha a la fórmula. Puja la llet o l'aigua, o baixa el % de prefermet."]);
+      else if(P0("aigua",s)*s.n/100<C.pf.w&&P0("llet",s)>0)w.push(["info","El prefermet es fa amb aigua, i aquesta aigua es descompta de la llet de la massa: la llet total és la de la fórmula."]);}
     if(s.p.pf==="vella")w.push(["info","La massa vella porta sal (2%): ja està descomptada de la massa final."]);
   }
   if(tab==="barra"){
