@@ -362,6 +362,7 @@ function makeRecipe(tab){
         {id:"tz",label:"Tangzhong (escaldat de farina amb llet)",type:"check",def:true,sec:"Molla"},
         {id:"tzPct",label:"Farina al tangzhong",type:"range",min:3,max:10,step:.5,def:5,fmt:v=>nf(v,1)+" %",show:s=>s.p.tz,hint:"Es cou amb 5 vegades el seu pes de líquid fins a 65 °C."}
       ]:[]),
+      {id:"mixMax",label:"Límit de l'amassadora (g de farina; 0 = sense límit)",type:"number",min:0,max:5000,step:50,def:1300,noCustom:true,sec:"Amassadora"},
       {id:"yt",label:"Tipus de llevat",type:"select",def:"fresc",opts:[["fresc","Fresc (pastilla)"],["instant","Sec instantani (÷3)"],["actiu","Sec actiu (÷2)"]],sec:"Llevat i prefermet",noCustom:true},
       {id:"pf",label:"Prefermet",type:"select",def:"none",opts:Object.entries(PF)},
       {id:"pfPct",label:"Farina al prefermet",type:"range",min:10,max:60,step:5,def:30,fmt:v=>v+" %",show:s=>s.p.pf!=="none"},
@@ -414,6 +415,17 @@ function calcPa(s,tab){
     rows.push(["Massa ideal per motlle",nf(pd,0)+" g"]);
     if(s.p.tz){const tf=F*s.p.tzPct/100;const tl=tf*5;C.tz=[tf,tl];
       rows.push(["§","Tangzhong"]);rows.push(["Farina",nf(tf,0)+" g"]);rows.push([g("llet")>=tl?"Llet (de la fórmula)":"Llet + aigua (de la fórmula)",nf(tl,0)+" g",true]);}
+  }
+  const lim=+s.p.mixMax||0,nb=lim>0&&F>lim?Math.ceil(F/lim):1;C.batches=nb;C.batchFlour=F/nb;
+  if(nb>1){
+    const K=F/100/nb;const NM=Object.fromEntries(ING.map(a=>[a[0],a[2]]));
+    rows.push(["§",`${nb} amassades iguals`]);
+    rows.push(["Farina per amassada",nf(F/nb,0)+" g",true]);
+    for(const id of Object.keys(s.doses)){const v=s.doses[id];if(!(v>0)||!NM[id])continue;
+      const a=id==="llevat"?v*K/YT[s.p.yt][0]:v*K;
+      rows.push([id==="llevat"?`Llevat ${YT[s.p.yt][1]}`:NM[id].split(" (")[0],(a<10?nf(a,1):nf(Math.round(a),0))+" g"]);}
+    if(isM&&s.p.tz)rows.push(["Tangzhong per amassada",`${nf(F*s.p.tzPct/100/nb,0)} g de farina + ${nf(F*s.p.tzPct/100*5/nb,0)} g de líquid`]);
+    if(s.p.pf!=="none")rows.push(["Prefermet per amassada",nf(F*s.p.pfPct/100*(1+PFH[s.p.pf])/nb,0)+" g (ja inclòs a la farina i l'aigua)"]);
   }
   let pfYg=0;
   if(s.p.pf!=="none"){
@@ -472,6 +484,7 @@ function warnPa(s,C,tab){
     if(P0("llevat",s)>2.5&&s.p.pf==="none"&&!isM)w.push(["info","Molt llevat i fermentació curta: el pa queda amb gust de llevat i s'asseca aviat. Amb un prefermet o nevera guanya molt."]);
     if(o.total>14&&s.p.Ta>=20)w.push(["warn",`Fermentació de ${hf(o.total)} a ${s.p.Ta} °C: és fàcil passar-se'n. Per a temps tan llargs, millor el bloc a la nevera.`]);
   }
+  if(C.batches>1)w.push(["info",`${nf(s.n,0)} g de farina passen el límit de l'amassadora (${nf(+s.p.mixMax,0)} g): fes ${C.batches} amassades de ${nf(C.batchFlour,0)} g de farina cadascuna (quantitats als càlculs), amb el mateix llevat i la mateixa temperatura. Ajunta-les al recipient de la fermentació en bloc.`]);
   if(s.p.Ta>27)w.push(["warn","Cuina a més de 27 °C: fes servir aigua freda i escurça els temps."]);
   if(s.p.Ta<19)w.push(["info","Cuina freda: posa la massa dins el forn apagat amb un bol d'aigua calenta per guanyar 4–6 °C."]);
   if(s.p.pf!=="none"){
@@ -515,7 +528,7 @@ function tlPa(s,C,tab){
   if(s.p.pf!=="none"){const pf=C.pf;ev.push([0,`Prepara el ${PF[s.p.pf].split(" (")[0].toLowerCase()}: ${nf(pf.f,0)} g de farina, ${nf(pf.w,0)} g d'aigua${pf.s?`, ${nf(pf.s,1)} g de sal`:""} i ${nf(C.pfYg,2)} g de llevat. Tapa'l a ${s.p.pfT} °C.`]);t=s.p.pfH;}
   if(isM&&s.p.tz&&C.tz)ev.push([Math.max(0,t-.75)+(t?0:0),`Tangzhong: cou ${nf(C.tz[0],0)} g de farina amb ${nf(C.tz[1],0)} g de llet remenant fins que espesseixi (65 °C). Deixa'l refredar tapat.`]);
   if(isM&&s.p.tz&&C.tz&&!t)t=.75;
-  ev.push([t,`Pasta${s.p.pf!=="none"?" amb el prefermet":""}. ${C.liquidName} a ${C.liquidTemp}; massa a ≈${isM?25:24} °C.${isM&&P0("mantega",s)>0?" Mantega quan faci vel.":""}`]);
+  ev.push([t,`${C.batches>1?`Pasta en ${C.batches} amassades iguals de ${nf(C.batchFlour,0)} g de farina, una darrere l'altra`:"Pasta"}${s.p.pf!=="none"?" amb el prefermet":""}. ${C.liquidName} a ${C.liquidTemp}; massa a ≈${isM?25:24} °C.${isM&&P0("mantega",s)>0?" Mantega quan faci vel.":""}`]);
   const t0=t+(isM?.4:.25);
   if(!isM&&hyd(s)>=68){const lim=s.p.cold?s.p.pre:o.bulk;const n=Math.min(3,Math.floor(lim/.5));for(let i=1;i<=n;i++)ev.push([t0+i*.5-.5+.5,`Plec ${i}: estira i plega la massa sobre ella mateixa (4 costats).`]);}
   if(!s.p.cold){
