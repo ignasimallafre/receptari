@@ -358,7 +358,7 @@ function makeRecipe(tab){
     params:[
       {id:"pcs",label:isM?"Nombre de motlles":"Nombre de peces",type:"number",min:1,max:30,step:1,def:{barra:3,rodo:1,motlle:1}[tab],noCustom:true},
       ...(isM?[
-        {id:"pan",label:"Motlle",type:"select",def:"1kg",opts:[["500g","Petit 20×10×8 cm (≈1,4 L)"],["1kg","Estàndard 25×11×10 cm (≈2,4 L)"],["pull","Pullman 30×10×10 cm (≈3 L)"]],noCustom:true},
+        {id:"pan",label:"Motlle",type:"select",def:"1kg",opts:[["500g","Petit 20×10×8 cm (≈1,4 L)"],["1kg","Estàndard 25×11×10 cm (≈2,4 L)"],["pull","Pullman 30×10×10 cm (≈3 L)"],["gran","Gran 15×15×40 cm amb tapa (≈9 L)"]],noCustom:true},
         {id:"tz",label:"Tangzhong (escaldat de farina amb llet)",type:"check",def:true,sec:"Molla"},
         {id:"tzPct",label:"Farina al tangzhong",type:"range",min:3,max:10,step:.5,def:5,fmt:v=>nf(v,1)+" %",show:s=>s.p.tz,hint:"Es cou amb 5 vegades el seu pes de líquid fins a 65 °C."}
       ]:[]),
@@ -409,7 +409,7 @@ function calcPa(s,tab){
   rows.push([isM?"Massa per motlle":"Pes per peça",nf(dough/s.p.pcs,0)+" g",true]);
   rows.push([`Llevat ${YT[s.p.yt][1]} (massa)`,nf(yeastG(s,o.y,F),1)+" g"]);
   if(isM){
-    const PAN={"500g":[1400,"20×10×8"],"1kg":[2400,"25×11×10"],"pull":[3000,"30×10×10"]}[s.p.pan];
+    const PAN={"500g":[1400,"20×10×8"],"1kg":[2400,"25×11×10"],"pull":[3000,"30×10×10"],"gran":[9000,"15×15×40"]}[s.p.pan];
     const pd=PAN[0]*.42;C.panDough=pd;
     rows.push(["Massa ideal per motlle",nf(pd,0)+" g"]);
     if(s.p.tz){const tf=F*s.p.tzPct/100;const tl=tf*5;C.tz=[tf,tl];
