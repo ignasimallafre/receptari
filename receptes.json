@@ -112,5 +112,16 @@
   "motor": "croissant",
   "entradeta": "Una coca de massa de croissant en safata: prima, molt fullada i amb sucre per sobre. Tria la safata, el gruix i les voltes, i la calculadora et dona la massa, el bloc de mantega i el calendari des que comences fins que l'enfornes.",
   "artefacte": "https://claude.ai/artifact/29w2HvSuQ1rTeuYN2XQBuj"
+ },
+ {
+  "id": "torrons",
+  "titol": "Torrons",
+  "fitxer": "torrons.html",
+  "categoria": "Forn i pastisseria",
+  "mesura": "Receptes",
+  "descripcio": "Torró de crema (rovells, sucre i ametlla) i torró de xocolata cruixent: quantitats, motlle, cocció i repòs.",
+  "afegit": "2026-12-20",
+  "motor": "torrons",
+  "entradeta": "Torró de crema i torró de xocolata cruixent, les de casa i algunes variants. Tria les quantitats i el motlle, i la calculadora et diu el pes, el gruix, la cocció i el repòs a la nevera."
  }
 ]

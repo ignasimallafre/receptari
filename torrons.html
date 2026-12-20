@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="ca" data-recepta="torrons">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Torrons</title>
+<!-- receptari:cap -->
+<meta name="description" content="Torró de crema (rovells, sucre i ametlla) i torró de xocolata cruixent: quantitats, motlle, cocció i repòs.">
+<meta name="theme-color" content="#2f5d46">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icona.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icones/icona-180.png">
+<script>try{var t=localStorage.getItem("receptari-tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<script src="receptari.js" defer></script>
+<!-- /receptari:cap -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Disposició del motor de calculadores */
+/* Motor de calculadores · només disposició (graelles, columnes, mides).
+   Colors, tipografia, radis, botons i estats vénen de receptari.css. */
+body{font-size:15px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:20px 48px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column}
+h1,h2,h3{line-height:1.15}
+h1{font-size:clamp(1.7rem,3.5vw,2.4rem);letter-spacing:-.01em}
+h2{font-size:1.15rem}
+h3{font-size:.78rem}
+.lede{margin:6px 0 0}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px}
+.grid{display:grid;grid-template-columns:350px minmax(0,1fr);align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{display:flex;flex-direction:column;min-width:0}
+.col{display:flex;flex-direction:column;min-width:0}
+label.f{display:flex;flex-direction:column}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.params{display:flex;flex-direction:column;gap:12px}
+.params .sub{border-top:1px solid var(--line);padding-top:10px;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);font-weight:700}
+input[type=number],select,input[type=text],input[type=date],input[type=datetime-local],textarea{width:100%;min-width:0}
+textarea{min-height:60px;resize:vertical}
+input[type=range]{width:100%}
+input[type=range]:disabled{opacity:.4}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper button{width:38px;height:38px;flex:none}
+.stepper input{text-align:center}
+.stepper .u{color:var(--muted);font-size:.9rem;flex:none}
+.profiles{display:grid;grid-template-columns:1fr;gap:6px}
+.prof{display:flex;flex-direction:column;align-items:flex-start;text-align:left}
+.recbox{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:4px;font-size:.88rem}
+.recbox b{font-family:var(--f-display);font-size:.98rem}
+.recbox .why{color:var(--muted)}
+dl.out{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:0}
+dl.out dd{margin:0;text-align:right}
+dl.out .sec{grid-column:1/-1;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;font-weight:700;padding-top:8px;border-top:1px solid var(--line);margin-top:4px;font-family:var(--f-body)}
+dl.out .sec:first-child{border-top:none;padding-top:0;margin-top:0}
+.mix{display:flex;flex-direction:column}
+.mrow{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(120px,1.2fr) 92px 110px 34px;gap:12px;align-items:center;padding:9px 0}
+.mrow.head{border-top:none;padding-bottom:4px}
+.famhead{padding:12px 0 4px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.lvl{display:inline-flex}
+.nm .taste{display:block}
+.val{text-align:right}
+.val .mac{display:block;font-size:.76rem;font-weight:400}
+.req,.calc{margin-left:4px;vertical-align:1px}
+@media (max-width:640px){
+  .mrow{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+  .mrow.head{display:none}
+  .mrow .nm{grid-column:1/2}
+  .mrow .rm{grid-column:2/3;grid-row:1}
+  .mrow .sl{grid-column:1/3}
+  .mrow .pb{grid-column:1/2;text-align:left}
+  .mrow .pb::before{content:attr(data-l) ": ";color:var(--muted);font-family:var(--f-body)}
+  .mrow .tot{grid-column:2/3}
+}
+.cat{display:flex;flex-direction:column;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip .plus{margin-right:3px}
+.flav{display:grid;grid-template-columns:110px minmax(0,1fr) 36px;gap:6px 10px;align-items:center;font-size:.88rem}
+.track{height:10px;overflow:hidden}
+.fill{height:100%;transition:width .25s}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:760px){.split{grid-template-columns:minmax(0,1fr)}}
+.warns{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.w{display:flex;align-items:flex-start}
+.w .tag{font-weight:700;text-transform:uppercase;padding:1px 6px;flex:none;margin-top:2px}
+.shop{display:flex;flex-direction:column;gap:12px}
+.shop ul{margin:4px 0 0;padding-left:18px}
+.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tl li{display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;padding:8px 0}
+.tl li:first-child{border-top:none}
+.tl .d{font-size:.82rem;font-weight:600}
+.tl .d small{display:block;font-weight:400}
+.saved{display:flex;flex-direction:column;gap:6px}
+.srow{display:flex;justify-content:space-between;gap:8px;align-items:center;padding-top:6px;font-size:.9rem}
+.btnrow{display:flex;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;overflow-x:auto}
+.tab{white-space:nowrap}
+label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink)}
+.chk input{width:auto}
+.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:.9rem}
+pre.txt{white-space:pre-wrap;font-family:var(--f-mono);font-size:.78rem;padding:10px;max-height:260px;overflow:auto;margin:0}
+.eqh{color:var(--muted);font-weight:400;font-size:.8em;font-family:var(--f-body)}
+.fases{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.fase{background:var(--sunk);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px}
+.fase h3{display:flex;align-items:center;gap:8px;font-family:var(--f-display);font-size:1rem;font-weight:700;text-transform:none;letter-spacing:0;color:var(--ink);margin:0 0 4px}
+.fase h3 .fn{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:.8rem;flex:none}
+.fase ul{list-style:none;margin:6px 0 0;padding:0}
+.fase li{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-top:1px solid var(--line);font-size:.9rem}
+.fase li:first-child{border-top:none}
+.fase li b{white-space:nowrap}
+</style>
+<link rel="stylesheet" href="receptari.css">
+</head>
+<body>
+<main class="wrap" id="main">
+  <header>
+    <div>
+      <h1 id="pTitle">Torrons</h1>
+      <p class="lede" id="pLede">Torró de crema i torró de xocolata cruixent, les de casa i algunes variants. Tria les quantitats i el motlle, i la calculadora et diu el pes, el gruix, la cocció i el repòs a la nevera.</p>
+    </div>
+    <div class="btnrow"><button type="button" class="primary" id="pdfBtn">Exportar fitxa PDF</button><span class="toast" id="pdfMsg" role="status"></span></div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Receptes" id="tabs"></nav>
+
+  <div class="grid" id="panel">
+    <div class="col">
+      <section class="panel" aria-labelledby="h-lot">
+        <h2 id="h-lot">La pastada</h2>
+        <label class="f"><span id="mLabel">Quantitat</span>
+          <div class="stepper">
+            <button type="button" id="mMinus" aria-label="Menys">−</button>
+            <input type="number" id="mVal" inputmode="decimal">
+            <span class="u" id="mUnit"></span>
+            <button type="button" id="mPlus" aria-label="Més">+</button>
+          </div>
+        </label>
+        <p class="hint" id="mHint"></p>
+        <div class="params" id="params"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-prof">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+          <h2 id="h-prof">Perfil</h2><span class="custom-tag" id="customTag" hidden>Personalitzat</span>
+        </div>
+        <div class="profiles" id="profiles"></div>
+        <div class="recbox" id="recBox" hidden></div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-calc">
+        <h2 id="h-calc">Càlculs</h2>
+        <dl class="out" id="calc"></dl>
+        <p class="note" id="calcNote"></p>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="panel" aria-labelledby="h-mix">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">
+          <h2 id="h-mix">Ingredients</h2>
+          <span class="note num" id="loadNote"></span>
+        </div>
+        <div class="mix" id="mix"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-fases" id="fasesPanel" hidden>
+        <h2 id="h-fases">Quantitats per fase</h2>
+        <p class="note" id="fasesNote">El que poses a cada pas, ja descomptat: el que va al prefermentat o al tangzhong no torna a sortir a la massa.</p>
+        <div class="fases" id="fases"></div>
+      </section>
+
+      <div class="split">
+        <section class="panel" aria-labelledby="h-flav">
+          <h2 id="h-flav">Perfil de sabor</h2>
+          <div class="flav" id="flav"></div>
+          <p class="note" id="flavNote">Estimació relativa a partir de la dosi de cada ingredient respecte a la seva dosi típica.</p>
+        </section>
+        <section class="panel" aria-labelledby="h-warn">
+          <h2 id="h-warn">Compatibilitats i avisos</h2>
+          <ul class="warns" id="warns"></ul>
+        </section>
+      </div>
+
+      <section class="panel" aria-labelledby="h-cat">
+        <h2 id="h-cat">Afegir ingredients</h2>
+        <div class="cat" id="catalog"></div>
+      </section>
+
+      <div class="split">
+        <section class="panel" aria-labelledby="h-shop">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <h2 id="h-shop">Llista de la compra</h2>
+            <button type="button" id="copyShop">Copiar</button>
+          </div>
+          <div class="shop" id="shop"></div>
+        </section>
+        <section class="panel" aria-labelledby="h-tl">
+          <h2 id="h-tl">Cronologia</h2>
+          <label class="f"><span id="startLbl">Comences</span><input type="datetime-local" id="startDate"></label>
+          <div class="params" id="endWrap" hidden>
+            <label class="f"><span id="endLbl">Vull enfornar a</span><input type="datetime-local" id="endDate"></label>
+            <div class="btnrow" id="endBtns"></div>
+            <p class="note" id="fitNote" hidden></p>
+          </div>
+          <div class="params" id="paramsTl"></div>
+          <ol class="tl" id="timeline"></ol>
+        </section>
+      </div>
+
+      <section class="panel" aria-labelledby="h-how" id="howPanel" hidden>
+        <h2 id="h-how">Com fer-ho</h2>
+        <ol class="steps" id="how"></ol>
+      </section>
+
+      <section class="panel" aria-labelledby="h-save">
+        <h2 id="h-save">Les meves receptes</h2>
+        <div class="row2">
+          <label class="f">Nom<input type="text" id="saveName" placeholder="p. ex. Prova diumenge"></label>
+          <label class="f">Notes de tast<textarea id="saveNotes" placeholder="Com ha quedat? Què canviaries?"></textarea></label>
+        </div>
+        <div class="btnrow">
+          <button type="button" class="primary" id="saveBtn">Guardar recepta</button>
+          <button type="button" id="copyRecipe">Copiar recepta en text</button>
+          <span class="toast" id="toast" role="status"></span>
+        </div>
+        <p class="note">Es guarden només en aquest navegador.</p>
+        <div class="saved" id="saved"></div>
+        <pre class="txt" id="recipeTxt" hidden></pre>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+// ===== Torrons: torró de crema i torró de xocolata cruixent =====
+(function(){
+const nf=(n,d)=>(isFinite(n)?n:0).toLocaleString("ca-ES",{maximumFractionDigits:d,minimumFractionDigits:0});
+const ING=[
+ // Torró de crema
+ ["sucre","ba","Sucre","","","Es pica a sucre glas i es cuina amb els rovells: lliga la massa","g",100,400,10,200,"S",{dol:4}],
+ ["rovell","ba","Rovells d'ou","","","Aporten cos i color; amb la cocció queden pasteuritzats","g",40,200,20,100,"S",{dol:1,crem:3},"lin",["rovell","rovells",20]],
+ ["ametlla","fs","Ametlla","","Prunus dulcis","La base: el gust del torró","g",100,500,10,250,"S",{fru:4,cru:2}],
+ ["avellana","fs","Avellana torrada","","Corylus avellana","Més aroma, una mica més tova","g",0,250,10,0,"S",{fru:3,cru:1}],
+ ["pistatxo","fs","Festuc (pistatxo)","","Pistacia vera","Color verd i un punt de sal","g",0,150,10,0,"S",{fru:3}],
+ ["canyella","ar","Canyella en pols","","Cinnamomum verum","Càlida; poca, que amarga","g",0,3,.25,1,"S",{arom:4}],
+ ["llimona","ar","Pell de llimona","","Citrus × limon","Cítric fresc; sense la part blanca","g",0,10,1,3,"C",{arom:4}],
+ ["taronja","ar","Pell de taronja","","Citrus × sinensis","Cítric dolç","g",0,10,1,0,"C",{arom:3}],
+ ["vainilla","ar","Extracte de vainilla","","Vanilla planifolia","Redona i dolça","g",0,5,.5,0,"S",{arom:2,dol:1}],
+ ["licor","ar","Conyac o ratafia","","","Aroma de torró de tota la vida; afluixa la massa","g",0,25,5,0,"S",{arom:3}],
+ ["xocban","co","Xocolata negra per banyar","","Theobroma cacao","Capa fina per sobre un cop fred","g",0,150,10,0,"S",{xoc:4,dol:1}],
+ // Torró de xocolata cruixent
+ ["xllet","xo","Xocolata amb llet","","Theobroma cacao","Suau i cremosa: la de tota la vida","g",0,400,10,150,"S",{xoc:3,dol:3}],
+ ["xneg","xo","Xocolata negra (60–70%)","","Theobroma cacao","Més intensa i menys dolça","g",0,400,10,0,"S",{xoc:4,dol:1}],
+ ["xblanca","xo","Xocolata blanca","","Theobroma cacao","Molt dolça; combina amb coco o fruits secs","g",0,400,10,0,"S",{xoc:1,dol:4}],
+ ["crisp","cr","Crispies (arròs inflat)","","Oryza sativa","Donen el cruixent","g",20,150,5,60,"S",{cru:4}],
+ ["ametllat","cr","Ametlla torrada trossejada","","Prunus dulcis","Més cruixent i gust de torró","g",0,100,5,0,"S",{fru:3,cru:2}],
+ ["avellanat","cr","Avellana torrada trossejada","","Corylus avellana","Aroma de gianduia","g",0,100,5,0,"S",{fru:3,cru:2}],
+ ["galeta","cr","Galeta trossejada","","","Cruixent i mantegós","g",0,100,5,0,"S",{cru:3,dol:1}],
+ ["coco","cr","Coco ratllat","","Cocos nucifera","Aroma tropical","g",0,50,5,0,"S",{fru:1}],
+ ["sal","cr","Sal en escates","","","Un pessic realça la xocolata","g",0,2,.25,0,"S",{dol:-1}]
+];
+const FAM={ba:"Base de la crema",fs:"Fruits secs",ar:"Aromes",co:"Cobertura",xo:"Xocolata",cr:"Cruixent i extres"};
+const DIMS=[["dol","Dolç"],["fru","Fruita seca"],["xoc","Xocolata"],["cru","Cruixent"],["arom","Aromàtic"],["crem","Cremós"]];
+const P0=(id,s)=>s.doses[id]||0;
+const tot=(s,ids)=>ids.reduce((t,id)=>t+P0(id,s),0);
+// motlles: [àrea cm², nom]
+const PAN={r20:[Math.PI*100,"Rodó de 20 cm"],r18:[Math.PI*81,"Rodó de 18 cm"],a:[20*10,"Rectangle 20 × 10 cm"],b:[25*11,"Rectangle 25 × 11 cm (plum-cake)"],c:[30*20,"Safata 30 × 20 cm"]};
+const PANOPT=Object.entries(PAN).map(([k,v])=>[k,v[1]]);
+const CREMA=["sucre","rovell","ametlla","avellana","pistatxo","canyella","llimona","taronja","vainilla","licor","xocban"];
+const XOCO=["xllet","xneg","xblanca","crisp","ametllat","avellanat","galeta","coco","sal"];
+const fmtTot=(x,a)=>{let t=(a<10?nf(a,1):nf(Math.round(a),0))+" g";if(x.id==="rovell"){const n=Math.max(1,Math.round(a/20));t+=` <span class="eqh">(≈${n} ${n===1?"rovell":"rovells"})</span>`;}return t;};
+
+const crema={
+  name:"Torró de crema",lotTitle:"El torró",calcTitle:"Pes, motlle i cocció",mixTitle:"Ingredients",
+  measure:{label:"Receptes",unit:"× recepta",min:.5,max:4,step:.5,def:1,k:1,base:1,
+    hint:(s,C)=>`Torró ≈ <b class="num">${nf(C.w,0)} g</b> · gruix <b class="num">${nf(C.h,1)} cm</b> al motlle`},
+  perLabel:"Per recepta",totLabel:"Total",
+  per:(x,v)=>`${nf(v,v<10?1:0)} g`,fmtTot,
+  fam:FAM,famOrd:["ba","fs","ar","co"],ing:CREMA,req:["sucre","rovell","ametlla"],noLevel:["ba","fs","ar","co"],famMax:{ar:4,fs:3},
+  params:[
+    {id:"pan",label:"Motlle",type:"select",def:"a",opts:PANOPT,noCustom:true},
+    {id:"met",label:"Cocció",type:"select",def:"tmx",opts:[["tmx","Thermomix (vel. 3)"],["bm","Al bany maria remenant"]]},
+    {id:"temp",label:"Temperatura de cocció",type:"range",min:75,max:95,step:5,def:90,fmt:v=>v+" °C"},
+    {id:"min",label:"Minuts de cocció",type:"range",min:1,max:8,step:1,def:3,fmt:v=>v+" min"}
+  ],
+  actions:[{id:"fit",label:"Ajusta les quantitats al motlle (≈2 cm)",run:(s,C)=>{const w1=C.w/s.n;const k=PAN[s.p.pan][0]*2*1.1/w1;s.n=Math.max(.5,Math.min(4,Math.round(k*2)/2));return `Ara són ${nf(s.n,1)} receptes`;}}],
+  dims:DIMS,dimMax:10,
+  calc:s=>{
+    const A=PAN[s.p.pan][0];const w=tot(s,CREMA)*s.n*.97;const h=w/(A*1.1);
+    const alm=P0("ametlla",s)+P0("avellana",s)+P0("pistatxo",s);
+    const C={w,h,A,alm};
+    C.rows=[["§","Torró"],["Pes del torró",nf(w,0)+" g",true],["Gruix al motlle",nf(h,1)+" cm",h<1.2||h>3.2],
+      ["Fruits secs / sucre",nf(alm/Math.max(1,P0("sucre",s)),2)],["Rovells per 100 g de fruits secs",nf(P0("rovell",s)/Math.max(1,alm)*100,0)+" g"],
+      ["§","Cocció"],["Temperatura",s.p.temp+" °C",true],["Temps",s.p.min+" min",true],["Mètode",s.p.met==="tmx"?"Thermomix, vel. 3":"Bany maria, remenant"],
+      ["§","Motlle"],["Motlle",PAN[s.p.pan][1]],["Superfície",nf(A,0)+" cm²"],
+      ["Repòs a la nevera","mínim 6 h (tota la nit)",true]];
+    C.note="El pes és una estimació: la cocció evapora un 3%. El gruix suposa una densitat d'1,1 g/cm³.";
+    C.summary=`${nf(w,0)} g de torró · ${PAN[s.p.pan][1].toLowerCase()} (${nf(h,1)} cm) · cocció ${s.p.temp} °C ${s.p.min} min · nevera 6 h`;
+    return C;},
+  warn:(s,C)=>{const w=[];const alm=C.alm,su=P0("sucre",s),ro=P0("rovell",s);
+    if(su/Math.max(1,alm)<.5)w.push(["warn","Poc sucre per als fruits secs: el torró queda sec i es desfà en tallar-lo."]);
+    if(su/Math.max(1,alm)>1.1)w.push(["warn","Molt sucre respecte als fruits secs: torró massa dolç i tou."]);
+    if(ro/Math.max(1,alm)*100<30)w.push(["warn","Pocs rovells: la massa no lligarà i quedarà desfeta."]);
+    if(ro/Math.max(1,alm)*100>65)w.push(["warn","Molts rovells: el torró queda tou i amb gust d'ou."]);
+    if(s.p.temp<80)w.push(["bad","Per sota de 80 °C els rovells no queden ben pasteuritzats. Puja la temperatura o allarga la cocció."]);
+    if(s.p.temp>=95)w.push(["warn","A 95 °C els rovells es poden tallar i fer grumolls: remena sense parar."]);
+    if(s.p.temp>=80&&s.p.min<2)w.push(["warn","Només 1 minut: la massa no s'espesseix. Calen 2–4 minuts."]);
+    if(P0("canyella",s)>2)w.push(["warn","Més de 2 g de canyella amarga."]);
+    if(P0("licor",s)>15)w.push(["info","Molt licor afluixa la massa: afegeix-hi 1–2 min de cocció."]);
+    if(C.h<1.2)w.push(["warn",`Gruix de ${nf(C.h,1)} cm: massa prim per a un torró. Usa «Ajusta les quantitats al motlle» o un motlle més petit.`]);
+    if(C.h>3.2)w.push(["warn",`Gruix de ${nf(C.h,1)} cm: massa gruixut per tallar-lo bé. Usa un motlle més gran o fes menys.`]);
+    if(P0("xocban",s))w.push(["info","Banya'l un cop fred i deixa-ho reposar 1 h a la nevera abans de tallar."]);
+    w.push(["info","Porta ou i fruits secs. Guarda'l a la nevera i consumeix-lo en 7–10 dies; també es congela fins a 3 mesos."]);
+    return w;},
+  rec:s=>({title:"Truc de la casa",main:"Cou els rovells a 90 °C",sub:"3 minuts amb remenat constant",why:"Així els rovells queden pasteuritzats i la massa s'espesseix. Sense això, el torró és cru i no es manté."}),
+  tl:{mode:"h",startLabel:"Comences (dia i hora)",defTime:"17:00"},
+  timeline:(s,C)=>{const ev=[];const tm=s.p.met==="tmx";
+    ev.push([0,tm?"Pica el sucre: Thermomix en turbo 10 segons, fins que sigui sucre glas.":"Pica el sucre al molinet fins que sigui sucre glas."]);
+    ev.push([.05,`Afegeix-hi els rovells${P0("canyella",s)?", la canyella":""}${P0("llimona",s)||P0("taronja",s)?" i la pell":""}${P0("vainilla",s)||P0("licor",s)?" i els aromes":""}. Deixa els fruits secs per més endavant.`]);
+    ev.push([.1,tm?`Cou-ho ${s.p.min} minuts / vel. 3 / ${s.p.temp} °C fins que s'espesseixi.`:`Cou-ho al bany maria, remenant sense parar, ${s.p.min} minuts fins a ${s.p.temp} °C: ha de quedar espès.`]);
+    ev.push([.2,`Afegeix els fruits secs (${nf(C.alm*s.n,0)} g) i barreja-ho fins que quedin ben embolicats.`]);
+    ev.push([.3,`Posa-ho al motlle (${PAN[s.p.pan][1].toLowerCase()}) folrat amb paper de forn i aplana-ho bé, prement amb una espàtula.`]);
+    ev.push([.4,"Cobreix i deixa-ho a la nevera: mínim 6 h, millor tota la nit."]);
+    if(P0("xocban",s))ev.push([6.4,"Fon la xocolata negra, banya el torró per sobre i torna'l a la nevera 1 h."]);
+    ev.push([6.5,"Desemmotlla i talla'l a talls amb un ganivet gran."]);
+    return {ev,tail:[["Conservació","7–10 dies a la nevera, ben tapat. Es congela fins a 3 mesos."]]};},
+  loadNote:(s,C)=>`${nf(C.w,0)} g de torró · gruix ${nf(C.h,1)} cm`,
+  pdfTaste:["Dolçor","Textura","Aroma","Gust"],
+  def:"casa",
+  profiles:{
+    casa:{name:"Torró de crema de casa",desc:"El de la llibreta: 200 g de sucre, 5 rovells, 250 g d'ametlla, canyella i llimona",d:{sucre:200,rovell:100,ametlla:250,canyella:1,llimona:3},p:{met:"tmx",temp:90,min:3}},
+    avellana:{name:"Ametlla i avellana",desc:"La meitat de l'ametlla és avellana",d:{sucre:200,rovell:100,ametlla:150,avellana:100,canyella:1,llimona:3},p:{met:"tmx",temp:90,min:3}},
+    festuc:{name:"Amb festucs",desc:"Ametlla i festucs, amb taronja",d:{sucre:200,rovell:100,ametlla:200,pistatxo:50,taronja:3,vainilla:1},p:{met:"tmx",temp:90,min:3}},
+    licor:{name:"De conyac",desc:"Llimona, canyella i un raig de conyac",d:{sucre:200,rovell:100,ametlla:250,canyella:1,llimona:3,licor:15},p:{met:"tmx",temp:90,min:4}},
+    banyat:{name:"Banyat de xocolata",desc:"El de casa, amb xocolata negra per sobre",d:{sucre:200,rovell:100,ametlla:250,canyella:1,llimona:3,xocban:80},p:{met:"tmx",temp:90,min:3}}
+  }
+};
+
+const xoco={
+  name:"Torró de xocolata",lotTitle:"El torró",calcTitle:"Pes, motlle i fusió",mixTitle:"Ingredients",
+  measure:{label:"Receptes",unit:"× recepta",min:.5,max:4,step:.5,def:1,k:1,base:1,
+    hint:(s,C)=>`Torró ≈ <b class="num">${nf(C.w,0)} g</b> · gruix <b class="num">${nf(C.h,1)} cm</b> al motlle`},
+  perLabel:"Per recepta",totLabel:"Total",
+  per:(x,v)=>`${nf(v,v<10?1:0)} g`,fmtTot,
+  fam:FAM,famOrd:["xo","cr"],ing:XOCO,req:["crisp"],noLevel:["xo","cr"],famMax:{cr:4},
+  params:[
+    {id:"pan",label:"Motlle",type:"select",def:"a",opts:PANOPT,noCustom:true},
+    {id:"fred",label:"Repòs a la nevera",type:"range",min:1,max:12,step:1,def:2,fmt:v=>v+" h"}
+  ],
+  actions:[{id:"fit",label:"Ajusta les quantitats al motlle (≈1,5 cm)",run:(s,C)=>{const w1=C.w/s.n;const k=PAN[s.p.pan][0]*1.5*.8/w1;s.n=Math.max(.5,Math.min(4,Math.round(k*2)/2));return `Ara són ${nf(s.n,1)} receptes`;}}],
+  dims:DIMS,dimMax:10,
+  calc:s=>{
+    const A=PAN[s.p.pan][0];const xs=tot(s,["xllet","xneg","xblanca"]);const cr=tot(s,["crisp","ametllat","avellanat","galeta","coco"]);
+    const w=(xs+cr+P0("sal",s))*s.n;const h=w/(A*.8);const C={w,h,A,xs,cr};
+    const T=P0("xblanca",s)>0&&!P0("xllet",s)&&!P0("xneg",s)?35:P0("xneg",s)>0&&!P0("xllet",s)&&!P0("xblanca",s)?45:40;C.T=T;
+    C.rows=[["§","Torró"],["Pes del torró",nf(w,0)+" g",true],["Gruix al motlle",nf(h,1)+" cm",h<.8||h>2.6],
+      ["Cruixent / xocolata",nf(cr/Math.max(1,xs),2)],["Xocolata",nf(xs*s.n,0)+" g"],
+      ["§","Fusió"],["Temperatura màxima",T+" °C",true],["Mètode","Bany maria o microones a cops de 30 s"],
+      ["§","Motlle"],["Motlle",PAN[s.p.pan][1]],["Superfície",nf(A,0)+" cm²"],["Repòs",s.p.fred+" h a la nevera",true]];
+    C.note="El pes és una estimació. El gruix suposa una densitat de 0,8 g/cm³ (amb l'aire dels crispies).";
+    C.summary=`${nf(w,0)} g de torró · ${PAN[s.p.pan][1].toLowerCase()} (${nf(h,1)} cm) · fusió fins a ${T} °C · nevera ${s.p.fred} h`;
+    return C;},
+  warn:(s,C)=>{const w=[];const r=C.cr/Math.max(1,C.xs);
+    if(C.xs<80)w.push(["warn","Poca xocolata: no lligarà el cruixent i es desfarà."]);
+    if(r>.7)w.push(["warn","Molt cruixent per a la xocolata: quedarà sec i s'esmicolarà. Màxim ≈0,6 de cruixent per 1 de xocolata."]);
+    if(r<.25)w.push(["info","Poc cruixent: quedarà més una pastilla de xocolata que un torró."]);
+    if(C.h<.8)w.push(["warn",`Gruix de ${nf(C.h,1)} cm: massa prim. Usa «Ajusta les quantitats al motlle» o un motlle més petit.`]);
+    if(C.h>2.6)w.push(["warn",`Gruix de ${nf(C.h,1)} cm: massa gruixut. Usa un motlle més gran o fes menys.`]);
+    if(P0("xblanca",s)&&P0("xllet",s)+P0("xneg",s)===0)w.push(["info","La xocolata blanca crema fàcilment: no passis dels 35 °C i remena a prop del foc."]);
+    w.push(["info","Fon la xocolata a baixa temperatura i no hi posis aigua ni gotes de vapor: es tallaria i es faria grumollosa."]);
+    w.push(["info","No cal temperar: a la nevera queda mat, però bo. Si el vols brillant, tempera la xocolata abans d'afegir els crispies."]);
+    return w;},
+  rec:s=>({title:"Truc de la casa",main:"Fon la xocolata sense passar de 45 °C",sub:"i afegeix els crispies de cop",why:"Si la xocolata no s'escalfa massa, no es talla i els crispies queden ben embolicats i cruixents."}),
+  tl:{mode:"h",startLabel:"Comences (dia i hora)",defTime:"17:00"},
+  timeline:(s,C)=>{const ev=[];
+    ev.push([0,`Fon la xocolata (${nf(C.xs*s.n,0)} g) al bany maria o a la microones a cops de 30 s, sense passar de ${C.T} °C.`]);
+    ev.push([.1,`Afegeix-hi els crispies${tot(s,["ametllat","avellanat","galeta","coco"])?" i els extres":""} i barreja-ho de pressa fins que tot quedi cobert.`]);
+    ev.push([.2,`Posa-ho al motlle (${PAN[s.p.pan][1].toLowerCase()}) folrat amb paper de forn i aplana-ho bé amb una espàtula.${P0("sal",s)?" Escampa-hi la sal en escates.":""}`]);
+    ev.push([.3,`A la nevera ${s.p.fred} h fins que sigui ben dur.`]);
+    ev.push([.3+s.p.fred,"Desemmotlla i talla'l a talls amb un ganivet gran."]);
+    return {ev,tail:[["Conservació","2–3 setmanes en un lloc fresc, tapat. A la nevera, més."]]};},
+  loadNote:(s,C)=>`${nf(C.w,0)} g de torró · gruix ${nf(C.h,1)} cm`,
+  pdfTaste:["Cruixent","Dolçor","Textura","Gust"],
+  def:"casa",
+  profiles:{
+    casa:{name:"Xocolata i crispies de casa",desc:"El de la llibreta: 150 g de xocolata i 60 g de crispies",d:{xllet:150,crisp:60}},
+    negra:{name:"De xocolata negra",desc:"Més intens i menys dolç",d:{xneg:150,crisp:50}},
+    blanca:{name:"Blanc amb coco",desc:"Xocolata blanca, crispies i coco",d:{xblanca:150,crisp:50,coco:15}},
+    fruits:{name:"Amb fruits secs",desc:"Xocolata amb llet, ametlla i avellana",d:{xllet:150,crisp:40,ametllat:30,avellanat:20}},
+    sal:{name:"Negre amb sal",desc:"Xocolata negra i un pessic de sal",d:{xneg:150,crisp:50,sal:1}}
+  }
+};
+window.PAGE={key:"torrons",title:"Torrons",titleShort:"TORRONS",where:{S:"Súper",B:"Botiga especialitzada",C:"De casa"},ing:ING,tabOrd:["crema","xoco"],recipes:{crema,xoco},
+  pdf:{INK:[34,28,22],MUT:[91,81,70],ACC:[163,64,26],LN:[226,216,202],BAR:[208,138,60],RED:[168,37,27]}};
+})();
+
+// ===== Motor comú del receptari (basat en la calculadora de vermut) =====
+(function(){
+const P=window.PAGE;
+const $=id=>document.getElementById(id);
+const I=P.ing.map(a=>({id:a[0],fam:a[1],ca:a[2],es:a[3],sci:a[4],taste:a[5],unit:a[6],min:a[7],max:a[8],step:a[9],typ:a[10],where:a[11],v:a[12]||{},scaling:a[13]||"lin",eq:a[14]||null}));
+const BY=Object.fromEntries(I.map(x=>[x.id,x]));
+P.BY=BY;
+const LVL={low:["Baixa",.7],mid:["Mitja",1],high:["Alta",1.3]};
+const nf=(n,d)=>(isFinite(n)?n:0).toLocaleString("ca-ES",{maximumFractionDigits:d,minimumFractionDigits:0});
+P.nf=nf;
+const UNITS=Object.assign({g:["g","g"],ml:["ml","ml"],ou:["ou","ous"],unitat:["unitat","unitats"],fulla:["fulla","fulles"],beina:["beina","beines"],gra:["gra","grans"],branca:["branca","branques"],llimona:["llimona","llimones"],taronja:["taronja","taronges"]},P.units||{});
+const CONT=new Set(["g","ml"]);
+const INTU=new Set(["gra","unitat"]);
+const unitLbl=(u,n)=>{const p=UNITS[u]||[u,u];return Math.abs(n-1)<1e-9?p[0]:p[1];};
+function fmtAmt(x,a,plain){
+  if(CONT.has(x.unit)){const d=a<.1?3:a<1?2:a<10?1:0;let s=nf(a>=200?Math.round(a/5)*5:a,d)+" "+x.unit;
+    if(x.eq&&!plain){const n=a/x.eq[2];const r=Math.max(.5,Math.round(n*2)/2);s+=` <span class="eqh">(≈${nf(r,1)} ${r===1?x.eq[0]:x.eq[1]})</span>`;}
+    return s;}
+  let v=INTU.has(x.unit)?Math.max(1,Math.round(a)):Math.max(.5,Math.round(a*2)/2);
+  return nf(v,1)+" "+unitLbl(x.unit,v);
+}
+P.fmtAmt=fmtAmt;
+const strip=s=>String(s).replace(/<[^>]+>/g,"");
+
+// ---------- estat ----------
+const S={tab:P.tabOrd[0],tabs:{}};
+const R=()=>P.recipes[S.tab];
+const st=()=>S.tabs[S.tab];
+function freshState(k){
+  const r=P.recipes[k];const s={n:r.measure.def,p:{},doses:{},profile:r.def,custom:false,lvl:{},start:null,end:""};
+  for(const q of (r.params||[]))s.p[q.id]=q.def;
+  return s;
+}
+function loadProfile(k){
+  const r=R(),s=st(),pr=r.profiles[k];
+  s.profile=k;s.custom=false;s.doses={...pr.d};s.lvl={};
+  for(const q of (r.params||[]))s.p[q.id]=q.def;
+  Object.assign(s.p,pr.p||{});
+  if(pr.n!=null)s.n=pr.n;
+  render();
+}
+function setLevel(f,l){
+  const s=st(),r=R();
+  const items=I.filter(x=>x.fam===f&&x.id in s.doses&&!derivedOf(r,s).includes(x.id));const n=items.length;if(!n)return;
+  const k=n>2?Math.sqrt(2/n):1;
+  for(const x of items){let v=x.typ*LVL[l][1]*k;v=Math.min(x.max,Math.max(x.min,Math.round(v/x.step)*x.step));s.doses[x.id]=+v.toFixed(4);}
+  s.lvl[f]=l;
+}
+const derivedOf=(r,s)=>typeof r.derived==="function"?r.derived(s):(r.derived||[]);
+function derive(){const r=R(),s=st();if(r.derive)r.derive(s);
+  // horari: amb hora d'inici i d'enfornar, la recepta calcula el llevat i les hores de nevera
+  if(r.tl&&r.tl.fit){if(s.end&&s.start){const h=(new Date(s.end)-new Date(s.start))/36e5;s.fit=isFinite(h)?r.tl.fit(s,h):null;}else s.fit=null;}}
+
+// ---------- quantitats ----------
+function K(x){const r=R(),s=st(),m=r.measure;
+  if(x.scaling==="fix")return 1;
+  if(x.scaling==="sub"){const b=m.base||m.def;return b*m.k*Math.pow(s.n/b,.8);}
+  return s.n*m.k;}
+function amount(x,v){const r=R();return r.amount?r.amount(x,v,st(),K(x)):v*K(x);}
+P.amount=(id)=>{const s=st();return id in s.doses?amount(BY[id],s.doses[id]):0;};
+function perStr(x,v){const r=R();if(r.per)return r.per(x,v,st());
+  if(r.pct)return nf(v,v<1?2:v<10?1:0)+" %";
+  return fmtAmt(x,v,true)+(r.perSuffix||"");}
+function totStr(x,v){const r=R();const a=amount(x,v);return r.fmtTot?r.fmtTot(x,a,st()):fmtAmt(x,a);}
+
+// ---------- sabor ----------
+function flavour(C){
+  const r=R(),s=st();const F=Object.fromEntries(r.dims.map(d=>[d[0],0]));
+  for(const [id,val] of Object.entries(s.doses)){const x=BY[id];if(!x)continue;const q=x.typ?val/x.typ:0;for(const k in x.v)if(k in F)F[k]+=x.v[k]*q;}
+  if(r.flavExtra)r.flavExtra(s,C,F);
+  return F;
+}
+
+// ---------- avisos ----------
+function warnings(C,F){
+  const r=R(),s=st();const w=r.warn?r.warn(s,C,F):[];
+  const famCount={};for(const id in s.doses){const f=BY[id].fam;famCount[f]=(famCount[f]||0)+1;}
+  const lim=r.famMax||{};
+  for(const f of r.famOrd){const L=lim[f]||4;if((famCount[f]||0)>L)w.push(["warn",`Tens ${famCount[f]} ingredients de ${r.fam[f].toLowerCase()}: el perfil es difumina.`]);}
+  return w;
+}
+
+// ---------- renders ----------
+function renderTabs(){
+  const nav=$("tabs");if(P.tabOrd.length<2){nav.hidden=true;return;}
+  nav.innerHTML=P.tabOrd.map(k=>`<button type="button" class="tab" role="tab" id="tab-${k}" data-tab="${k}" aria-controls="panel" aria-selected="${S.tab===k}" tabindex="${S.tab===k?0:-1}">${P.recipes[k].name}</button>`).join("");
+  const pn=$("panel");if(pn){pn.setAttribute("role","tabpanel");pn.setAttribute("aria-labelledby","tab-"+S.tab);}
+}
+$("tabs").addEventListener("keydown",e=>{const i=P.tabOrd.indexOf(S.tab);let j=-1;
+  if(e.key==="ArrowRight")j=(i+1)%P.tabOrd.length;else if(e.key==="ArrowLeft")j=(i-1+P.tabOrd.length)%P.tabOrd.length;else if(e.key==="Home")j=0;else if(e.key==="End")j=P.tabOrd.length-1;else return;
+  e.preventDefault();showTab(P.tabOrd[j]);const t=$("tab-"+P.tabOrd[j]);if(t)t.focus();});
+document.documentElement.lang="ca";
+function paramHTML(q,s){
+  if(q.show&&!q.show(s))return "";
+  const v=s.p[q.id];let h=q.sec?`<div class="sub">${q.sec}</div>`:"";
+  if(q.type==="range")h+=`<label class="f">${q.label}: <span class="num" id="pl-${q.id}">${q.fmt?q.fmt(v,s):v}</span><input type="range" id="p-${q.id}" data-p="${q.id}" min="${q.min}" max="${q.max}" step="${q.step}" value="${v}"></label>`;
+  else if(q.type==="select")h+=`<label class="f">${q.label}<select id="p-${q.id}" data-p="${q.id}">${q.opts.map(([k,n])=>`<option value="${k}"${String(k)===String(v)?" selected":""}>${n}</option>`).join("")}</select></label>`;
+  else if(q.type==="check")h+=`<label class="f chk"><input type="checkbox" id="p-${q.id}" data-p="${q.id}"${v?" checked":""}> ${q.label}</label>`;
+  else if(q.type==="number")h+=`<label class="f">${q.label}<input type="number" id="p-${q.id}" data-p="${q.id}" min="${q.min}" max="${q.max}" step="${q.step}" value="${v}"></label>`;
+  if(q.hint)h+=`<p class="hint">${typeof q.hint==="function"?q.hint(s):q.hint}</p>`;
+  return h;
+}
+function renderParams(){
+  const r=R(),s=st();const ps=r.params||[];
+  const acts=g=>(r.actions||[]).filter(a=>(a.group||"main")===g&&(!a.show||a.show(s))).map(a=>`<button type="button" data-act="${a.id}">${a.label}</button>`).join("");
+  $("params").innerHTML=ps.filter(q=>q.group!=="tl").map(q=>paramHTML(q,s)).join("")+(acts("main")?`<div class="btnrow">${acts("main")}</div>`:"");
+  $("paramsTl").innerHTML=ps.filter(q=>q.group==="tl").map(q=>paramHTML(q,s)).join("")+(acts("tl")?`<div class="btnrow">${acts("tl")}</div>`:"");
+}
+function renderMeasure(){
+  const r=R(),s=st(),m=r.measure;
+  $("h-lot").textContent=r.lotTitle||"La pastada";$("mLabel").textContent=m.label;$("mUnit").textContent=m.unit||"";
+  const inp=$("mVal");inp.min=m.min;inp.max=m.max;inp.step=m.step;inp.value=s.n;
+}
+function renderProfiles(){
+  const r=R(),s=st();
+  $("profiles").innerHTML=Object.entries(r.profiles).map(([k,p])=>`<button type="button" class="prof" data-prof="${k}" aria-pressed="${s.profile===k}"><b>${p.name}</b><span>${p.desc}</span></button>`).join("");
+  $("customTag").hidden=!s.custom;
+}
+function renderRec(C){
+  const r=R(),s=st();const rec=r.rec?r.rec(s,C):null;const b=$("recBox");
+  if(!rec){b.hidden=true;return;}b.hidden=false;
+  b.innerHTML=`<h3>${rec.title}</h3><b>${rec.main}</b>${rec.sub?`<span class="num" style="font-size:.82rem">${rec.sub}</span>`:""}<span class="why">${rec.why}</span>`;
+}
+function renderMix(){
+  const r=R(),s=st();const der=derivedOf(r,s);
+  $("h-mix").textContent=r.mixTitle||"Ingredients";
+  let h=`<div class="mrow head"><span>Ingredient</span><span>Dosi</span><span style="text-align:right">${r.perLabel}</span><span style="text-align:right">${r.totLabel||"Total"}</span><span></span></div>`;
+  for(const f of r.famOrd){
+    const items=I.filter(x=>x.fam===f&&x.id in s.doses);if(!items.length)continue;
+    const lvlable=items.some(x=>!der.includes(x.id)&&!(r.noLevel||[]).includes(f));
+    h+=`<div class="famhead"><span class="fn">${r.fam[f]}</span>${lvlable?`<span class="lvl" role="group" aria-label="Intensitat de ${r.fam[f].toLowerCase()}">${Object.entries(LVL).map(([k,[n]])=>`<button type="button" data-lvl="${f}:${k}" aria-pressed="${s.lvl&&s.lvl[f]===k}">${n}</button>`).join("")}</span>`:""}</div>`;
+    for(const x of items){const v=s.doses[x.id];const req=r.req.includes(x.id);const dv=der.includes(x.id);
+      h+=`<div class="mrow"><div class="nm"><b>${x.ca}</b>${req?'<span class="req">obligatori</span>':''}${dv?'<span class="calc">calculat</span>':''}${x.sci?` <span class="sci">${x.sci}</span>`:""}<span class="taste">${x.taste}</span></div>
+      <div class="sl"><input type="range" id="r-${x.id}" data-dose="${x.id}" min="${x.min}" max="${x.max}" step="${x.step}" value="${v}" aria-label="Dosi de ${x.ca}"${dv?" disabled":""}></div>
+      <div class="val pb" data-l="${r.perLabel}">${perStr(x,v)}</div>
+      <div class="val tot">${totStr(x,v)}</div>
+      <div class="rm"><button type="button" class="ghost" data-rm="${x.id}" ${req?"disabled":""} aria-label="Treure ${x.ca}" title="${req?"Obligatori":"Treure"}">✕</button></div></div>`;}
+  }
+  $("mix").innerHTML=h;
+}
+function updateRowValues(){
+  const s=st();
+  document.querySelectorAll(".mix .mrow:not(.head)").forEach(row=>{const inp=row.querySelector("[data-dose]");const x=BY[inp.dataset.dose];const v=s.doses[x.id];
+    if(inp.disabled||document.activeElement!==inp)inp.value=v;
+    row.querySelector(".pb").innerHTML=perStr(x,v);row.querySelector(".tot").innerHTML=totStr(x,v);});
+}
+function renderCatalog(){
+  const r=R(),s=st();let h="";
+  for(const f of r.famOrd){const items=I.filter(x=>x.fam===f&&r.ing.includes(x.id)&&!(x.id in s.doses));if(!items.length)continue;
+    h+=`<div><h3>${r.fam[f]}</h3><div class="chips" style="margin-top:6px">${items.map(x=>`<button type="button" class="chip" data-add="${x.id}" title="${x.taste}${x.sci?" · "+x.sci:""}"><span class="plus">+</span>${x.ca}</button>`).join("")}</div></div>`;}
+  $("catalog").innerHTML=h||'<p class="ok">Ja hi són tots.</p>';
+}
+function renderCalc(C){
+  $("h-calc").textContent=R().calcTitle||"Càlculs";
+  $("calc").innerHTML=C.rows.map(r=>r[0]==="§"?`<dt class="sec">${r[1]}</dt>`:`<dt>${r[0]}</dt><dd${r[2]?' class="hl"':""}>${r[1]}</dd>`).join("");
+  $("calcNote").innerHTML=C.note||"";
+}
+function renderFlavour(F){
+  const r=R();const max=r.dimMax||10;
+  $("flav").innerHTML=r.dims.map(([k,n])=>`<span>${n}</span><div class="track"><div class="fill" style="width:${Math.max(0,Math.min(100,F[k]/max*100))}%"></div></div><span class="num" style="text-align:right">${nf(Math.max(0,F[k]),0)}</span>`).join("");
+}
+function renderWarnings(w){
+  const lbl={bad:"Conflicte",warn:"Avís",info:"Consell"};const ord={bad:0,warn:1,info:2};w.sort((a,b)=>ord[a[0]]-ord[b[0]]);
+  $("warns").innerHTML=w.length?w.map(([s,t])=>`<li class="w ${s}"><span class="tag">${lbl[s]}</span><span>${t}</span></li>`).join(""):'<li class="ok">Cap conflicte. La recepta està equilibrada.</li>';
+}
+function shopGroups(C){
+  const r=R(),s=st();const g={};
+  for(const id in s.doses){const x=BY[id];if(r.shopSkip&&r.shopSkip.includes(id))continue;const a=amount(x,s.doses[id]);if(a<=0)continue;(g[x.where]=g[x.where]||[]).push([x,a]);}
+  const out=[];
+  for(const k of Object.keys(P.where))if(g[k])out.push({h:P.where[k],items:g[k].map(([x,a])=>[x.ca,r.fmtTot?r.fmtTot(x,a,s):fmtAmt(x,a)])});
+  if(r.shopExtra)out.push(...r.shopExtra(s,C));
+  return out;
+}
+function renderShop(C){
+  $("shop").innerHTML=shopGroups(C).map(gr=>`<div><h3>${gr.h}</h3><ul>${gr.items.map(([n,a])=>`<li>${n}${a?`: <span class="num">${a}</span>`:""}</li>`).join("")}</ul></div>`).join("");
+}
+function shopText(C){return shopGroups(C).map(gr=>gr.h+"\n"+gr.items.map(([n,a])=>"- "+n+(a?": "+strip(a):"")).join("\n")).join("\n\n");}
+
+// ---------- cronologia ----------
+const mode=()=>R().tl.mode;
+function startDate(){const s=st();
+  if(mode()==="d")return s.start?new Date(s.start.slice(0,10)+"T12:00:00"):new Date();
+  return s.start?new Date(s.start):new Date();}
+function addOff(d,o){const r=new Date(d);if(mode()==="d")r.setDate(r.getDate()+o);else r.setTime(r.getTime()+o*3600000);return r;}
+const fdD=d=>d.toLocaleDateString("ca-ES",{weekday:"short",day:"numeric",month:"short"});
+const fdT=d=>d.toLocaleTimeString("ca-ES",{hour:"2-digit",minute:"2-digit"});
+function offLbl(o){if(mode()==="d")return "dia "+Math.round(o);const h=Math.floor(o+1e-6),m=Math.round((o-h)*60);return `+${h} h${m?" "+String(m).padStart(2,"0"):""}`;}
+function evDate(o){const d=addOff(startDate(),o);return mode()==="d"?fdD(d):`${fdD(d)} ${fdT(d)}`;}
+function events(C){const T=R().timeline(st(),C);T.ev.sort((a,b)=>a[0]-b[0]);return T;}
+function renderTimeline(C){
+  $("startLbl").textContent=R().tl.startLabel||"Comences";
+  renderEnd();
+  const T=events(C);
+  $("timeline").innerHTML=T.ev.map(([o,t])=>`<li><span class="d">${evDate(o)}<small>${offLbl(o)}</small></span><span class="t">${t}</span></li>`).join("")+
+    (T.tail||[]).map(([a,b])=>`<li><span class="d" style="color:var(--muted)">${a}</span><span class="t">${b}</span></li>`).join("");
+}
+function renderEnd(){
+  const r=R(),s=st(),can=!!(r.tl&&r.tl.fit);$("endWrap").hidden=!can;if(!can)return;
+  $("endLbl").textContent=r.tl.endLabel||"Vull enfornar a";
+  const ed=$("endDate");if(document.activeElement!==ed)ed.value=s.end||"";
+  $("endBtns").innerHTML=(r.tl.endPresets||[]).map(h=>`<button type="button" data-endp="${h}">A les ${h.replace(/^0/,"")}</button>`).join("")+(s.end?'<button type="button" class="ghost" data-endp="">Esborra</button>':"");
+  const n=r.tl.fitNote?r.tl.fitNote(s):"";const fn=$("fitNote");fn.hidden=!n;fn.textContent=n;
+}
+function phasesOf(C){const r=R();return r.phases?r.phases(st(),C)||[]:[];}
+function renderPhases(C){const F=phasesOf(C);$("fasesPanel").hidden=F.length<2;if(F.length<2)return;if(R().phasesNote&&$("fasesNote"))$("fasesNote").textContent=R().phasesNote;
+  $("fases").innerHTML=F.map((f,i)=>`<section class="fase"><h3><span class="fn">${i+1}</span>${f.t}</h3>${f.quan?`<p class="note">${f.quan}</p>`:""}<ul>${f.items.map(([n,q])=>`<li><span>${n}</span><b class="num">${q}</b></li>`).join("")}</ul></section>`).join("");}
+function renderHow(){const r=R();const h=typeof r.how==="function"?r.how(st()):r.how;$("howPanel").hidden=!h;if(h)$("how").innerHTML=h.map(t=>`<li>${t}</li>`).join("");}
+
+// ---------- muntatge ----------
+let lastC=null;
+function computeAll(){derive();const C=R().calc(st());lastC=C;return C;}
+function render(){
+  const s=st();
+  renderTabs();renderMeasure();renderParams();renderProfiles();
+  const C=computeAll();renderMix();renderCatalog();renderComputedWith(C);
+  const sd=$("startDate");sd.type=mode()==="d"?"date":"datetime-local";if(document.activeElement!==sd)sd.value=mode()==="d"?(s.start||"").slice(0,10):(s.start||"");
+  renderHow();
+}
+function renderComputed(){const C=computeAll();updateRowValues();renderComputedWith(C);}
+function renderComputedWith(C){
+  const F=flavour(C);
+  renderCalc(C);renderRec(C);renderFlavour(F);renderWarnings(warnings(C,F));renderShop(C);renderTimeline(C);renderPhases(C);
+  const r=R(),s=st();if(r.measure.hint)$("mHint").innerHTML=r.measure.hint(s,C);else $("mHint").textContent="";
+  $("loadNote").textContent=r.loadNote?r.loadNote(s,C):`${Object.keys(s.doses).length} ingredients`;
+  for(const q of (r.params||[]))if(q.type==="range"&&q.fmt){const l=$("pl-"+q.id);if(l)l.textContent=q.fmt(s.p[q.id],s);}
+  document.querySelectorAll(".prof").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.prof===s.profile)));
+}
+function markCustom(){const s=st();if(!s.custom){s.custom=true;$("customTag").hidden=false;}}
+
+// ---------- esdeveniments ----------
+document.addEventListener("click",e=>{
+  const s=st(),r=R();
+  const tb=e.target.closest("[data-tab]");if(tb){showTab(tb.dataset.tab);return;}
+  const ep=e.target.closest("[data-endp]");if(ep){const v=ep.dataset.endp;
+    if(!v)s.end="";else{const [H,M]=v.split(":").map(Number),lim=new Date(startDate().getTime()+3*36e5),d=new Date(lim);d.setHours(H,M,0,0);if(d<=lim)d.setDate(d.getDate()+1);
+      const z=n=>String(n).padStart(2,"0");s.end=`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`;}
+    render();return;}
+  const p=e.target.closest("[data-prof]");if(p){loadProfile(p.dataset.prof);return;}
+  const ac=e.target.closest("[data-act]");if(ac){const a=(r.actions||[]).find(z=>z.id===ac.dataset.act);if(a){const m=a.run(s,lastC);markCustom();render();if(m)flash(m);}return;}
+  const lv=e.target.closest("[data-lvl]");if(lv){const [f,l]=lv.dataset.lvl.split(":");setLevel(f,l);markCustom();render();return;}
+  const a=e.target.closest("[data-add]");if(a){const x=BY[a.dataset.add];s.doses[x.id]=x.typ;if(s.lvl[x.fam])setLevel(x.fam,s.lvl[x.fam]);markCustom();render();return;}
+  const rm=e.target.closest("[data-rm]");if(rm&&!rm.disabled){const f=BY[rm.dataset.rm].fam;delete s.doses[rm.dataset.rm];if(s.lvl[f])setLevel(f,s.lvl[f]);markCustom();render();return;}
+});
+document.addEventListener("input",e=>{
+  const t=e.target,s=st(),r=R();
+  if(t.dataset.dose){s.doses[t.dataset.dose]=parseFloat(t.value);const f=BY[t.dataset.dose].fam;if(s.lvl[f]){delete s.lvl[f];document.querySelectorAll(`[data-lvl^="${f}:"]`).forEach(b=>b.setAttribute("aria-pressed","false"));}markCustom();renderComputed();return;}
+  if(t.dataset.p){const q=r.params.find(z=>z.id===t.dataset.p);
+    let v=q.type==="check"?t.checked:q.type==="select"?(isNaN(+t.value)?t.value:+t.value):parseFloat(t.value);
+    if(q.type==="number"){if(isNaN(v))return;v=Math.min(q.max,Math.max(q.min,v));}
+    s.p[q.id]=v;if(!q.noCustom)markCustom();
+    if(q.type==="select"||q.type==="check"||q.rerender){if(q.onSet)q.onSet(s,v);render();}else{if(q.onSet)q.onSet(s,v);renderComputed();}
+    return;}
+  if(t.id==="mVal"){const m=r.measure;const n=parseFloat(t.value);if(isNaN(n))return;s.n=Math.min(m.max,Math.max(m.min,n));renderComputed();return;}
+  if(t.id==="startDate"){s.start=t.value;if(s.end)render();else renderComputed();return;}
+  if(t.id==="endDate"){s.end=t.value;render();return;}
+});
+$("mMinus").onclick=()=>{const m=R().measure,s=st();s.n=Math.max(m.min,+(s.n-m.step).toFixed(3));$("mVal").value=s.n;renderComputed();};
+$("mPlus").onclick=()=>{const m=R().measure,s=st();s.n=Math.min(m.max,+(s.n+m.step).toFixed(3));$("mVal").value=s.n;renderComputed();};
+function showTab(k){S.tab=k;try{localStorage.setItem(P.key+"-tab",k);}catch(_){}render();}
+
+// ---------- text ----------
+function recipeText(C){
+  const r=R(),s=st(),pr=r.profiles[s.profile];
+  let t=`${P.titleShort||P.title} — ${r.name} · ${pr.name}${s.custom?" (personalitzat)":""}\n${r.measure.label}: ${nf(s.n,2)} ${r.measure.unit||""}\n`;
+  if(C.summary)t+=C.summary+"\n";
+  t+="\n";
+  for(const row of C.rows)t+=row[0]==="§"?`\n${row[1]}\n`:`- ${strip(row[0])}: ${strip(row[1])}\n`;
+  t+=`\nIngredients (${r.perLabel.toLowerCase()} · ${(r.totLabel||"total").toLowerCase()}):\n`;
+  for(const f of r.famOrd)for(const x of I.filter(x=>x.fam===f&&x.id in s.doses))t+=`- ${x.ca}${x.sci?" ("+x.sci+")":""}: ${strip(perStr(x,s.doses[x.id]))} · ${strip(totStr(x,s.doses[x.id]))}\n`;
+  const T=events(C);t+="\nCronologia:\n";
+  for(const [o,tx] of T.ev)t+=`- ${evDate(o)} (${offLbl(o)}): ${strip(tx)}\n`;
+  for(const [a,b] of (T.tail||[]))t+=`- ${a}: ${strip(b)}\n`;
+  return t;
+}
+function flash(m){$("toast").textContent=m;clearTimeout(flash.t);flash.t=setTimeout(()=>$("toast").textContent="",2500);}
+function copy(text,ok){
+  const show=()=>{const pre=$("recipeTxt");pre.textContent=text;pre.hidden=false;const rg=document.createRange();rg.selectNodeContents(pre);const sl=getSelection();sl.removeAllRanges();sl.addRange(rg);flash("Text seleccionat: copia'l amb Ctrl+C");};
+  try{navigator.clipboard.writeText(text).then(()=>flash(ok),show);}catch(_){show();}
+}
+$("copyShop").onclick=()=>copy(shopText(lastC),"Llista copiada");
+$("copyRecipe").onclick=()=>copy(recipeText(lastC),"Recepta copiada");
+
+// ---------- PDF ----------
+const PS=s=>strip(s).replace(/≈/g,"~").replace(/[—–]/g,"-").replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/…/g,"...").replace(/→/g,"->").replace(/×/g,"x").replace(/≥/g,">=").replace(/≤/g,"<=").replace(/·/g,"·").replace(/[½]/g,"1/2").replace(/[⅓]/g,"1/3").replace(/[¼]/g,"1/4").replace(/ | /g," ");
+const dmy=d=>d.toLocaleDateString("ca-ES",{day:"2-digit",month:"2-digit",year:"numeric"});
+function buildPDF(){
+  const {jsPDF}=window.jspdf;const d=new jsPDF({unit:"mm",format:"a4"});
+  const r=R(),s=st(),C=computeAll(),F=flavour(C),pr=r.profiles[s.profile];const K0=P.pdf;
+  const col=a=>d.setTextColor(...a);const font=(z,y)=>{d.setFont("helvetica",z);d.setFontSize(y);};
+  const T=(t,x,y,o)=>d.text(PS(t),x,y,o);
+  const fit=(t,w)=>{t=PS(t);if(d.getTextWidth(t)<=w)return t;while(t.length>1&&d.getTextWidth(t+".")>w)t=t.slice(0,-1);return t+".";};
+  const H=(t,x,y)=>{font("bold",7.5);col(K0.ACC);d.text(PS(t.toUpperCase()),x,y,{charSpace:.35});};
+  const line=(x1,y,x2)=>{d.setDrawColor(...K0.LN);d.setLineWidth(.2);d.line(x1,y,x2,y);};
+  const M=12,RR=198,BOT=285;let y=17;
+  font("bold",16);col(K0.INK);T(fit(`${r.name} · ${pr.name}${s.custom?" (personalitzat)":""}`,125),M,y);
+  font("normal",8.5);col(K0.MUT);T("Lot",142,y-1);line(149,y-.6,RR);
+  const lot=$("saveName").value.trim();if(lot){font("bold",9);col(K0.INK);T(fit(lot,48),150,y-1.6);}
+  y+=6;font("normal",8.6);col(K0.MUT);
+  const sumL=d.splitTextToSize(PS(`${r.measure.label}: ${nf(s.n,2)} ${r.measure.unit||""}${C.summary?" · "+C.summary:""}`),RR-M).slice(0,2);
+  sumL.forEach(l=>{d.text(l,M,y);y+=4.2;});
+  y-=.7;d.setDrawColor(...K0.ACC);d.setLineWidth(.7);d.line(M,y,RR,y);y+=6;
+  // càlculs i sabor
+  H(r.calcTitle||"Càlculs",M,y);H("Perfil de sabor",112,y);
+  const rows=C.rows.filter(x=>x[0]!=="§");const crh=Math.min(4.4,58/Math.max(1,rows.length));const cfs=Math.min(8.6,crh*2);
+  let ly=y+5;for(const [k,v] of rows){font("normal",cfs);col(K0.MUT);T(fit(k,62),M,ly);font("bold",cfs);col(K0.INK);T(fit(v,34),102,ly,{align:"right"});line(M,ly+1.1,102);ly+=crh;}
+  let fy=y+5;for(const [k,n] of r.dims){const val=Math.max(0,F[k]),mx=r.dimMax||10;
+    font("normal",8);col(K0.MUT);T(n,112,fy);d.setFillColor(...K0.LN);d.rect(136,fy-2.4,52,2.8,"F");
+    d.setFillColor(...K0.BAR);d.rect(136,fy-2.4,Math.max(.3,Math.min(52,val/mx*52)),2.8,"F");
+    font("bold",8);col(K0.INK);T(nf(val,0),RR,fy,{align:"right"});fy+=4.2;}
+  y=Math.max(ly,fy)+1.5;
+  const ws=warnings(C,F).filter(w=>w[0]!=="info").slice(0,3);
+  for(const [sv,t] of ws){font("bold",7.6);col(sv==="bad"?K0.RED:K0.ACC);const l=d.splitTextToSize(PS((sv==="bad"?"Conflicte: ":"Avís: ")+t),RR-M)[0];d.text(l,M,y);y+=3.8;}
+  y+=2.5;
+  // taula
+  const tr=[];for(const f of r.famOrd){const it=I.filter(x=>x.fam===f&&x.id in s.doses);if(!it.length)continue;tr.push({fam:r.fam[f]});it.forEach(x=>tr.push({x}));}
+  const T2=events(C);const bottomH=Math.max(78,Math.min(110,30+T2.ev.length*8.4));const avail=BOT-bottomH-y;
+  const rh=Math.max(3.1,Math.min(4.8,avail/(tr.length+1)));const fs=Math.max(6.1,Math.min(8.8,rh*1.9));
+  H("Ingredients",M,y);y+=1.5;font("bold",fs-.6);col(K0.MUT);y+=rh;
+  T("Ingredient",M,y);T("Nom científic",80,y);T(r.perLabel,163,y,{align:"right"});T(r.totLabel||"Total",RR,y,{align:"right"});line(M,y+1.2,RR);
+  for(const z of tr){y+=rh;if(z.fam){font("bold",fs-1);col(K0.ACC);T(z.fam.toUpperCase(),M,y);continue;}
+    const x=z.x,v=s.doses[x.id];font("bold",fs);col(K0.INK);T(fit(x.ca,64),M,y);font("italic",fs);col(K0.MUT);T(fit(x.sci||"",48),80,y);font("normal",fs);col(K0.MUT);T(fit(perStr(x,v),24),163,y,{align:"right"});
+    font("bold",fs);col(K0.INK);T(fit(totStr(x,v),32),RR,y,{align:"right"});line(M,y+rh*.32,RR);}
+  y+=7;
+  // procés
+  H("Procés",M,y);
+  let py=y+5.5;const pstep=Math.min(8.6,Math.max(6.6,(BOT-y-30)/Math.max(1,T2.ev.length)));
+  for(const [o,t] of T2.ev){if(py>BOT-6)break;font("bold",7.8);col(K0.INK);T(fit(t.replace(/\.$/,""),94),M,py);font("normal",7.2);col(K0.MUT);
+    const dd=addOff(startDate(),o);T(`previst ${mode()==="d"?dmy(dd):dmy(dd)+" "+fdT(dd)} (${offLbl(o)})`,M,py+3.3);T("real",70,py+3.3);line(76,py+3.6,104);py+=pstep;}
+  // nota de tast o registre de pes
+  let ty=y;
+  if(r.pdfLog){H("Registre de pes",112,ty);ty+=5.5;font("bold",7.4);col(K0.MUT);T("Data",112,ty);T("Pes (g)",140,ty);T("% pèrdua",164,ty);T("HR / °C",RR,ty,{align:"right"});ty+=2;line(112,ty,RR);
+    const tgt=C.target?`Objectiu: ${C.target}`:"";for(let i=0;i<9;i++){ty+=6.2;line(112,ty,RR);}ty+=4.6;font("bold",7.6);col(K0.ACC);if(tgt)T(fit(tgt,86),112,ty);ty+=2;}
+  else{H("Nota de tast",112,ty);ty+=5.5;font("normal",8.2);col(K0.MUT);T("Data del tast",112,ty);line(133,ty+.4,RR);ty+=6.6;
+    T("Valoració",112,ty);d.setDrawColor(...K0.MUT);d.setLineWidth(.25);for(let i=0;i<5;i++)d.circle(133+i*6.5,ty-1.1,2,"S");ty+=6.6;
+    for(const t of (r.pdfTaste||["Aspecte","Aroma","Textura","Gust"])){font("normal",8.2);col(K0.MUT);T(t,112,ty);line(133,ty+.4,RR);ty+=6.6;}}
+  y=Math.max(py,ty)+2;
+  if(y<BOT-8){H("Notes i canvis per a la propera vegada",M,y);for(let ny=y+7;ny<=BOT-1;ny+=7)line(M,ny,RR);}
+  font("normal",6.8);col(K0.MUT);T(`${P.title} · generat el ${dmy(new Date())}`,M,BOT+6);
+  return d;
+}
+$("pdfBtn").onclick=async()=>{
+  const msg=m=>{$("pdfMsg").textContent=m;clearTimeout(msg.t);msg.t=setTimeout(()=>$("pdfMsg").textContent="",4000);};
+  if(!window.jspdf){msg("No s'ha pogut carregar el generador de PDF. Torna a carregar la pàgina.");return;}
+  const s=st();const fname=`${P.key}-${S.tab}-${s.profile}-${new Date().toISOString().slice(0,10)}.pdf`;
+  if(!window.claude){try{buildPDF().save(fname);msg("PDF desat");}catch(e){console.error(e);msg("No s'ha pogut generar el PDF");}return;}
+  let dl=null;try{dl=window.claude.use?await window.claude.use("downloads"):null;}catch(_){dl=null;}
+  if(!dl){msg("La descàrrega no està disponible en aquesta vista. Copia la recepta en text.");return;}
+  try{await dl.save({filename:fname,data:buildPDF().output("blob")});msg("PDF desat");}
+  catch(e){const c=e&&e.code;msg(c==="declined"?"Descàrrega cancel·lada":c==="rate_limited"?"Ja hi ha una descàrrega pendent":"No s'ha pogut desar el PDF");}
+};
+
+// ---------- receptes guardades ----------
+const KEY=P.key+"-receptes-v1";
+function getSaved(){try{return JSON.parse(localStorage.getItem(KEY)||"[]");}catch(_){return[];}}
+function setSaved(a){try{localStorage.setItem(KEY,JSON.stringify(a));return true;}catch(_){return false;}}
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function renderSaved(){
+  const a=getSaved();
+  $("saved").innerHTML=a.length?a.map((z,i)=>{const rr=P.recipes[z.tab];return `<div class="srow"><div style="min-width:0"><b>${esc(z.name)}</b> <span class="meta">${rr?rr.name:""} · ${rr&&rr.profiles[z.st.profile]?rr.profiles[z.st.profile].name:""} · ${new Date(z.when).toLocaleDateString("ca-ES")}</span>${z.notes?`<div class="meta">${esc(z.notes)}</div>`:""}</div><div class="btnrow" style="flex:none"><button type="button" data-load="${i}">Carregar</button><button type="button" class="ghost" data-del="${i}" aria-label="Esborrar ${esc(z.name)}">✕</button></div></div>`;}).join(""):'<p class="ok">Encara no n\'has guardat cap.</p>';
+}
+$("saveBtn").onclick=()=>{
+  const r=R(),s=st();const name=$("saveName").value.trim()||`${r.name} · ${r.profiles[s.profile].name} · ${new Date().toLocaleDateString("ca-ES")}`;
+  const a=getSaved();a.unshift({name,notes:$("saveNotes").value.trim(),when:Date.now(),tab:S.tab,st:JSON.parse(JSON.stringify(s))});
+  if(setSaved(a)){flash("Recepta guardada");$("saveName").value="";$("saveNotes").value="";renderSaved();}else flash("Aquest navegador no permet guardar");
+};
+$("saved").addEventListener("click",e=>{
+  const l=e.target.closest("[data-load]"),dl=e.target.closest("[data-del]");const a=getSaved();
+  if(l){const z=a[+l.dataset.load];if(!P.recipes[z.tab])return;S.tab=z.tab;S.tabs[z.tab]=Object.assign(freshState(z.tab),JSON.parse(JSON.stringify(z.st)));render();flash("Recepta carregada");window.scrollTo({top:0,behavior:"smooth"});}
+  if(dl){a.splice(+dl.dataset.del,1);setSaved(a);renderSaved();}
+});
+
+// ---------- inici ----------
+const pad=n=>String(n).padStart(2,"0");
+const now=new Date();const local=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+for(const k of P.tabOrd){S.tabs[k]=freshState(k);const s=S.tabs[k];const pr=P.recipes[k].profiles[s.profile];s.doses={...pr.d};Object.assign(s.p,pr.p||{});if(pr.n!=null)s.n=pr.n;
+  const tl=P.recipes[k].tl;s.start=tl.defStart&&new Date(tl.defStart)>now?tl.defStart:tl.mode==="d"?local:`${local}T${tl.defTime||"09:00"}`;}
+let t0=null;try{t0=localStorage.getItem(P.key+"-tab");}catch(_){}
+if(t0&&P.recipes[t0])S.tab=t0;
+const hs=(location.hash||"").slice(1);if(P.recipes[hs])S.tab=hs;
+render();renderSaved();
+
+// ---------- interfície comuna (receptari.js: mode cuina, compra, compartir, resum) ----------
+window.RECEPTARI={
+  titol(){const r=R(),s=st();return [P.title,r.name===P.title?null:r.name,r.profiles[s.profile].name+(s.custom?" (personalitzat)":"")].filter(Boolean).join(" · ");},
+  mesura(){const r=R(),s=st();return `${nf(s.n,2)} ${r.measure.unit||r.measure.label.toLowerCase()}`;},
+  ingredients(){const r=R(),s=st(),out=[];const F=phasesOf(lastC||computeAll());if(F.length>=2)return F.map((f,i)=>({grup:`${i+1}. ${strip(f.t)}`,items:f.items.map(([n,q])=>({nom:strip(n),q:strip(q)}))}));
+    for(const f of r.famOrd){const it=I.filter(x=>x.fam===f&&x.id in s.doses).map(x=>({nom:x.ca,q:strip(totStr(x,s.doses[x.id]))}));if(it.length)out.push({grup:r.fam[f],items:it});}
+    return out;},
+  passos(){const C=lastC||computeAll(),T=events(C),ev=T.ev,h=mode()!=="d";
+    const mx=R().timerMax;const out=ev.map(([o,t],i)=>{let min=null;if(h&&i<ev.length-1){min=Math.round((ev[i+1][0]-o)*60);if(!(min>0)||(mx&&min>mx*60))min=null;}return {quan:`${evDate(o)} · ${offLbl(o)}`,t:strip(t),min};});
+    for(const [a,b] of (T.tail||[]))out.push({quan:strip(a),t:strip(b),min:null});
+    return out;},
+  compra(){const C=lastC||computeAll(),r=R(),s=st(),out=[];
+    for(const id in s.doses){const x=BY[id];if(r.shopSkip&&r.shopSkip.includes(id))continue;const a=amount(x,s.doses[id]);if(!(a>0))continue;
+      out.push({botiga:P.where[x.where]||x.where,nom:x.ca,n:a,u:x.unit,uw:UNITS[x.unit]||[x.unit,x.unit],q:strip(r.fmtTot?r.fmtTot(x,a,s):fmtAmt(x,a))});}
+    if(r.shopExtra)for(const gr of r.shopExtra(s,C))for(const [n,a] of gr.items)out.push({botiga:gr.h,nom:strip(n),n:null,q:strip(a||"")});
+    return out;},
+  estat(){return {tab:S.tab,st:st()};},
+  carrega(o){if(!o||!P.recipes[o.tab]||!o.st)return false;S.tab=o.tab;S.tabs[o.tab]=Object.assign(freshState(o.tab),o.st);render();return true;},
+  resum(){const r=R(),s=st(),C=lastC||computeAll();const out=[[r.measure.label,`${nf(s.n,2)} ${r.measure.unit||""}`.trim()]];
+    for(const x of C.rows)if(x[0]!=="§"&&x[2]&&out.length<3)out.push([strip(x[0]),strip(x[1])]);
+    return out;}
+};
+})();
+
+</script>
+</body>
+</html>

@@ -2,8 +2,8 @@
    - Desa totes les pàgines en instal·lar-se, per poder cuinar sense connexió.
    - Pàgines i fitxers del receptari: consulta la xarxa i usa la còpia desada sense connexió.
    - Fonts i jsPDF: es desen el primer cop que es baixen. */
-const VERSIO = "receptari-523f02190f";
-const FITXERS = ["./", "index.html", "receptari.css", "receptari.js", "manifest.webmanifest", "icones/icona.svg", "icones/icona-180.png", "icones/icona-192.png", "icones/icona-512.png", "arrossos-secs.html", "manitoba.html", "obrador-de-pa.html", "coca-brioix.html", "coca-iogurt-magdalenes.html", "ensaimades.html", "vermut-blanc.html", "embotits-curats.html", "relleno-sant-marti.html", "coca-croissant.html"];
+const VERSIO = "receptari-16d55a8563";
+const FITXERS = ["./", "index.html", "receptari.css", "receptari.js", "manifest.webmanifest", "icones/icona.svg", "icones/icona-180.png", "icones/icona-192.png", "icones/icona-512.png", "arrossos-secs.html", "manitoba.html", "obrador-de-pa.html", "coca-brioix.html", "coca-iogurt-magdalenes.html", "ensaimades.html", "vermut-blanc.html", "embotits-curats.html", "relleno-sant-marti.html", "coca-croissant.html", "torrons.html"];
 
 self.addEventListener("install", e => {
   e.waitUntil((async () => {
