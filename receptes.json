@@ -124,5 +124,17 @@
   "motor": "torrons",
   "entradeta": "Torró de crema i torró de xocolata cruixent, les de casa i algunes variants. Tria les quantitats i el motlle, i la calculadora et diu el pes, el gruix, la cocció i el repòs a la nevera.",
   "artefacte": "https://claude.ai/artifact/VuwXq2d3A1vMjYTujpeWgn"
+ },
+ {
+  "id": "cap-dany",
+  "titol": "Sopar de Cap d'Any",
+  "fitxer": "sopar-cap-dany.html",
+  "categoria": "Cuina",
+  "mesura": "Ous i bombes",
+  "descripcio": "Ous farcits amb gambes a l'allet i bombes de la Barceloneta: quantitats, llista de la compra i horari del 30 i el 31.",
+  "afegit": "2026-12-27",
+  "motor": "capdany",
+  "entradeta": "Ous farcits amb gambes a l'allet i bombes de la Barceloneta, amb les quantitats, la compra i l'horari per deixar-ho mig fet el dia 30.",
+  "artefacte": "https://claude.ai/artifact/V2XdhpTjz9G4NFijTzgjD7"
  }
 ]
