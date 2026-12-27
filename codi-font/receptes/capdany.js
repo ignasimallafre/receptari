@@ -4,7 +4,7 @@ const nf=(n,d)=>(isFinite(n)?n:0).toLocaleString("ca-ES",{maximumFractionDigits:
 // [id,fam,ca,es,sci,funció,unitat,min,max,pas,típic,on,v,escalat]
 const ING=[
  ["ou","ba","Ous","","","Cada ou dona dues mitges","u",1,1,1,1,"S",{crem:2}],
- ["gamba","ba","Gambes o gambons pelats","","","Part al farciment i part sencera per coronar","g",25,60,5,40,"P",{mar:4}],
+ ["gamba","ba","Gambes o llagostins, amb cap","","","Part al farciment i part sencera per coronar","g",25,60,5,40,"P",{mar:4}],
  ["pernil","ba","Pernil ibèric","","","Picat al farciment: hi posa sal i profunditat","g",0,30,1,0,"S",{mar:1}],
  ["all","al","All","","Allium sativum","Laminat i daurat; retira'l abans de tirar les gambes","g",1,8,.5,3,"S",{all:4}],
  ["oliva","al","Oli d'oliva","","Olea europaea","Per a l'allada; després va a la maionesa","ml",4,15,.5,8,"C",{crem:1}],
@@ -40,7 +40,7 @@ const OUS=["ou","gamba","pernil","all","oliva","bitxo","pebrev","oumaio","giraso
 const BOMB=["patata","carn","ceba","allf","tomaq","viranci","picant","farina","ouar","pan","olib","pdolc","pcoent","farbr","brou","vinagre","allai","oliai","ouai"];
 const DIMS=[["pic","Picant"],["all","All"],["mar","Marí"],["crem","Cremós"]];
 const P0=(id,s)=>s.doses[id]||0;
-const amt=(x,a)=>x.unit==="u"?(n=>`${n} ${n===1?"ou":"ous"}`)(Math.max(1,Math.ceil(a-.05))):`${nf(a,a<10?1:0)} ${x.unit}`;
+const amt=(x,a)=>x.id==="gamba"?`≈${Math.round(a*3/40)} peces (${nf(a,0)} g pelades)`:x.unit==="u"?(n=>`${n} ${n===1?"ou":"ous"}`)(Math.max(1,Math.ceil(a-.05))):`${nf(a,a<10?1:0)} ${x.unit}`;
 const per=(x,v)=>`${nf(v,2)} ${x.unit==="u"?"ou":x.unit}`;
 const q=(s,id,u="g")=>`${nf(P0(id,s)*s.n,P0(id,s)*s.n<10?1:0)} ${u}`;
 const eggs=a=>(n=>`${n} ${n===1?"ou":"ous"}`)(Math.max(1,Math.ceil(a-.05)));
@@ -77,10 +77,10 @@ const ous={
     return {ev,tail:[["Avançar feina","Ous bullits i pelats: el 30. Gambes, maionesa i muntatge: el 31."]]};},
   loadNote:(s,C)=>`${2*s.n} mitges`,
   pdfTaste:["Gamba","Cremositat","Picant","Sal"],
-  def:"allet",
+  def:"pernil",
   profiles:{
-    allet:{name:"Gambes a l'allet",desc:"Maionesa feta amb l'oli de les gambes",d:{ou:1,gamba:40,all:3,oliva:8,bitxo:.1,oumaio:.25,girasol:10,cibulet:.75}},
-    pernil:{name:"Amb pernil ibèric",desc:"La versió del cuiner Juan Sánchez: gambes, pernil i maionesa d'allada",d:{ou:1,gamba:45,pernil:18,all:3,oliva:8,oumaio:.25,girasol:10,cibulet:.75}},
+    pernil:{name:"Com la del reel",desc:"De Pausa y Plato: gambes a l'allet, pernil ibèric i maionesa feta amb el seu oli",d:{ou:1,gamba:40,pernil:19,all:3,oliva:7.5,oumaio:.25,girasol:10,cibulet:.75},p:{bull:9}},
+    allet:{name:"Sense pernil",desc:"Gambes a l'allet i maionesa feta amb el seu oli",d:{ou:1,gamba:40,all:3,oliva:8,bitxo:.1,oumaio:.25,girasol:10,cibulet:.75}},
     rapid:{name:"Ràpids",desc:"Amb maionesa de pot: sense ou cru",d:{ou:1,gamba:40,all:3,oliva:6,bitxo:.1,maio:12,cibulet:.75}},
     pilpil:{name:"Picants",desc:"Amb bitxo i pebre vermell coent",d:{ou:1,gamba:40,all:4,oliva:8,bitxo:.2,pebrev:.4,oumaio:.25,girasol:10,cibulet:.75}}
   }
