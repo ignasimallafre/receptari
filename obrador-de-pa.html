@@ -468,6 +468,7 @@ function recPa(s,C,tab){
   const w=P0("integral",s)+P0("segol",s)+P0("espelta",s);
   if(tab==="motlle")return {title:"Farina recomanada",main:"Farina de força (W 300–350, 12–13% proteïna)",sub:"Manitoba o «gran fuerza»",why:"Els greixos i el sucre debiliten el gluten: cal una farina forta perquè la molla quedi esfilagarsada i el pa pugi per sobre del motlle."};
   if(tab==="barra")return {title:"Farina recomanada",main:"Farina panificable (W 180–250, 11–12% proteïna)",sub:w?`+ ${nf(w,0)}% d'altres farines`:"",why:"Una farina mitjana dona barres extensibles, crosta fina i molla alveolada. Amb força, la barra queda dura i costa allargar-la."};
+  if(s.profile==="igp")return {title:"Farina recomanada per al Pagès IGP",main:"Farina de blat de mitja força (W 200–260, 11–12% proteïna), T65 o T80",sub:"opcional: fins a un 10% de sègol",why:"La IGP admet farines de mitja força, força o gran força. La mitja força dona la molla d'alvèol gran i irregular; una farina poc refinada conserva part del segó i dona més gust. Per a la massa vella, la mateixa farina."};
   return {title:"Farina recomanada",main:"Farina de força suau (W 250–300) o meitat panificable i meitat força",sub:w?`+ ${nf(w,0)}% d'altres farines`:"",why:"El rodó fermenta més estona i aguanta el seu pes sense motlle: necessita un gluten una mica més fort que la barra."};
 }
 function warnPa(s,C,tab){
@@ -503,6 +504,16 @@ function warnPa(s,C,tab){
     if(P0("integral",s)+P0("segol",s)>35)w.push(["warn","Molta farina integral per a barra: quedarà baixa i densa. Prova-ho en rodó."]);
     if(P0("oli",s)>4)w.push(["info","Amb oli la crosta de la barra queda més tova i menys cruixent."]);
   }
+  if(tab==="rodo"&&s.profile==="igp"){const out=[];
+    if(P0("aigua",s)<60||P0("aigua",s)>70)out.push("l'aigua ha d'estar entre el 60 i el 70%");
+    if(P0("sal",s)>1.8)out.push("la sal no pot passar de l'1,8%");
+    if(P0("llevat",s)>2)out.push("el llevat no pot passar del 2%");
+    if(P0("segol",s)>10)out.push("el sègol no pot passar del 10%");
+    if(P0("espelta",s)+P0("semola",s)+P0("civada",s)>0)out.push("només farines de blat i fins a un 10% de sègol");
+    if(s.p.pf==="none")out.push("cal massa mare o massa fermentativa");
+    if((s.p.cold?s.p.pre+s.p.fH:o.total)<4)out.push("la fermentació ha de durar com a mínim 4 h");
+    if(out.length)w.push(["warn","Fora del plec de la IGP: "+out.join("; ")+"."]);
+    w.push(["info","El nom «Pa de Pagès Català» només el poden fer servir els forns acreditats: a casa és la recepta a l'estil de la IGP."]);}
   if(tab==="rodo"){const pw=C.dough/s.p.pcs;if(pw>1500)w.push(["info",`Rodó de ${nf(pw,0)} g: allarga 10–15 min el forn i comprova 96 °C a dins.`]);
     if(P0("segol",s)>25)w.push(["info","Amb més del 25% de sègol la molla queda densa i humida: deixa'l reposar 12 h abans de tallar."]);}
   if(isM){
@@ -528,17 +539,18 @@ function warnPa(s,C,tab){
 }
 function tlPa(s,C,tab){
   const o=C.m;const ev=[];const isM=tab==="motlle";let t=0;
-  if(s.p.pf!=="none"){const pf=C.pf;ev.push([0,`Prepara el ${PF[s.p.pf].split(" (")[0].toLowerCase()}: ${nf(pf.f,0)} g de farina, ${nf(pf.w,0)} g d'aigua${pf.s?`, ${nf(pf.s,1)} g de sal`:""} i ${nf(C.pfYg,2)} g de llevat. Tapa'l a ${s.p.pfT} °C.`]);t=s.p.pfH;}
+  if(s.p.pf!=="none"){const pf=C.pf;ev.push([0,`Prepara ${s.p.pf==="biga"?"la biga":s.p.pf==="vella"?"la massa vella":"el poolish"}: ${nf(pf.f,0)} g de farina, ${nf(pf.w,0)} g d'aigua${pf.s?`, ${nf(pf.s,1)} g de sal`:""} i ${nf(C.pfYg,2)} g de llevat. Tapa'l a ${s.p.pfT} °C.`]);t=s.p.pfH;}
   if(isM&&s.p.tz&&C.tz)ev.push([Math.max(0,t-.75)+(t?0:0),`Tangzhong: cou ${nf(C.tz[0],0)} g de farina amb ${nf(C.tz[1],0)} g de llet remenant fins que espesseixi (65 °C). Deixa'l refredar tapat.`]);
   if(isM&&s.p.tz&&C.tz&&!t)t=.75;
   ev.push([t,`${C.batches>1?`Pasta en ${C.batches} amassades iguals de ${nf(C.batchFlour,0)} g de farina, una darrere l'altra`:"Pasta"}${s.p.pf!=="none"?" amb el prefermet":""}. ${C.liquidName} a ${C.liquidTemp}; massa a ≈${isM?25:24} °C.${isM&&P0("mantega",s)>0?" Mantega quan faci vel.":""}`]);
   const t0=t+(isM?.4:.25);
   if(!isM&&hyd(s)>=68){const lim=s.p.cold?s.p.pre:o.bulk;const n=Math.min(3,Math.floor(lim/.5));for(let i=1;i<=n;i++)ev.push([t0+i*.5-.5+.5,`Plec ${i}: estira i plega la massa sobre ella mateixa (4 costats).`]);}
   if(!s.p.cold){
-    const tb=t0+o.bulk;ev.push([tb,isM?"Divideix, boleja en 2–3 boles per motlle i posa-les al motlle untat.":"Divideix i preforma. Repòs de 20 min tapat."]);
-    let tf=tb;if(!isM){tf=tb+.33;ev.push([tf,tab==="barra"?"Forma les barres i posa-les sobre una tela enfarinada, amb plecs entre peces.":"Forma el rodó i posa'l al cistell enfarinat, costura amunt."]);}
+    const tb=t0+o.bulk;const igp=tab==="rodo"&&s.profile==="igp";
+    ev.push([tb,isM?"Divideix, boleja en 2–3 boles per motlle i posa-les al motlle untat.":igp?"Divideix i boleja. Repòs en bola de 20 min sobre fusta o roba, tapat.":"Divideix i preforma. Repòs de 20 min tapat."]);
+    let tf=tb;if(!isM){tf=tb+.33;ev.push([tf,tab==="barra"?"Forma les barres i posa-les sobre una tela enfarinada, amb plecs entre peces.":igp?"Funyit: prem la massa amb les mans i plega-la cap al centre fins a fer una bola. Posa-la al cistell enfarinat amb els plecs AVALL.":"Forma el rodó i posa'l al cistell enfarinat, costura amunt."]);}
     const te=tf+o.proof;ev.push([Math.max(tf,te-.75),`Encén el forn a ${C.oven.T} °C${tab==="rodo"?" amb l'olla de ferro a dins":tab==="barra"?" amb una safata per al vapor":""}.`]);
-    ev.push([te,`Al forn: ${C.oven.t}.`]);ev.push([te+C.oven.min/60,"Treu-lo i deixa'l refredar sobre una reixa (mínim 1 h)."]);
+    ev.push([te,igp?`Gira'l sobre la pala amb els plecs amunt i no hi facis cap tall: s'obrirà sol. Al forn sobre pedra o dins l'olla de ferro: ${C.oven.t}.`:`Al forn: ${C.oven.t}.`]);ev.push([te+C.oven.min/60,"Treu-lo i deixa'l refredar sobre una reixa (mínim 1 h)."]);
   }else{
     const tin=t0+s.p.pre;ev.push([tin,`A la nevera (${s.p.Tf} °C) en un recipient tapat i untat.`]);
     let tout=tin+s.p.fH;ev.push([tout,o.after>.1?`Treu la massa i deixa-la ${hf(o.after)} a temperatura ambient fins que hagi crescut un 50–75%.`:"Treu la massa: ha de ser inflada i amb bombolles a les vores."]);
@@ -571,6 +583,7 @@ const PROFILES={
   },
   rodo:{
     pages:{name:"Rodó de pagès",desc:"Biga, 10% integral, molla humida",d:{farina:90,integral:10,aigua:72,sal:2,llevat:.8},p:{pf:"biga",pfPct:30,pfH:16,pfT:18}},
+    igp:{name:"Pagès Català IGP",desc:"Segons el plec de la IGP: 68% d'aigua, massa vella, fermentació lenta i sense tall",n:600,d:{farina:100,aigua:68,sal:1.8,llevat:.8},p:{pf:"vella",pfPct:10,pfH:18,pfT:12,pcs:1,Ta:22,cold:false}},
     integral:{name:"Integral de nevera",desc:"40% integral, bloc en fred 18 h",d:{farina:60,integral:40,aigua:78,sal:2,llevat:.9},p:{cold:true,pre:1,fH:18}},
     segolnous:{name:"Sègol i nous",desc:"20% sègol, nous torrades",d:{farina:80,segol:20,aigua:75,sal:2,llevat:.8,nous:12},p:{pf:"poolish",pfPct:20,pfH:12,pfT:20}},
     espelta:{name:"Espelta",desc:"50% espelta, pastat curt",d:{farina:50,espelta:50,aigua:68,sal:2,llevat:1},p:{tgt:5}}
