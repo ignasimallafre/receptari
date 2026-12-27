@@ -34,25 +34,29 @@ const ING=[
  ["nous","ex","Nous","","Juglans regia","Torrat i una mica tànic; tenyeixen la molla","g",0,25,1,12,"S",{torr:3,aro:1}],
  ["panses","ex","Panses","","Vitis vinifera","Dolces; remullades, no roben aigua","g",0,25,1,12,"S",{dol:3}],
  ["olives","ex","Olives negres desossades","","Olea europaea","Salades i aromàtiques: baixa una mica la sal","g",0,25,1,15,"S",{aro:3}],
+ ["olisobre","so","Oli d'oliva per sobre","","Olea europaea","Per enfonsar-hi els dits i sucar la superfície","g",0,10,.5,4,"S",{aro:1,torr:1}],
+ ["sucresobre","so","Sucre per sobre","","","La capa cruixent i caramel·litzada","g",0,20,1,8,"S",{dol:3,torr:1}],
+ ["anis","so","Anís dolç","","Pimpinella anisum","Per ruixar; i, si vols, flamejar","g",0,10,.5,5,"S",{aro:3}],
  ["romani","ex","Romaní fresc picat","","Salvia rosmarinus","Resinós; poca quantitat","g",0,1,.05,.4,"C",{aro:3}]
 ];
-const FAM={fa:"Farines",ba:"Aigua, sal i llevat",en:"Enriquidors",ex:"Llavors i extres"};
-const FAMORD=["fa","ba","en","ex"];
+const FAM={fa:"Farines",ba:"Aigua, sal i llevat",en:"Enriquidors",ex:"Llavors i extres",so:"Per sobre"};
+const TOP=["olisobre","sucresobre","anis"];
+const FAMORD=["fa","ba","en","ex","so"];
 const ALL=ING.map(a=>a[0]);
 const DIMS=[["rus","Rústic"],["comp","Complexitat"],["tend","Tendresa"],["dol","Dolçor"],["torr","Torrat"],["aro","Aromàtic"]];
 
 const P0=(id,s)=>s.doses[id]||0;
 function hyd(s){return P0("aigua",s)+.87*P0("llet",s)+.75*P0("ou",s)+.16*P0("mantega",s)+.17*P0("mel",s);}
-function recHyd(s,tab){const base={barra:67,rodo:70,motlle:s.profile==="casa"?50:62}[tab];return base+.2*P0("integral",s)+.15*P0("segol",s)-.05*P0("espelta",s)+.05*P0("semola",s)+.4*P0("civada",s)+(s.p.tz?s.p.tzPct*1.2:0);}
-function sumPct(s){let t=0;for(const id in s.doses){if(id==="llevat")continue;t+=s.doses[id];}return t+P0("llevat",s)/YT[s.p.yt][0];}
+function recHyd(s,tab){const base={barra:67,rodo:70,motlle:s.profile==="casa"?50:62,coca:82}[tab];return base+.2*P0("integral",s)+.15*P0("segol",s)-.05*P0("espelta",s)+.05*P0("semola",s)+.4*P0("civada",s)+(s.p.tz?s.p.tzPct*1.2:0);}
+function sumPct(s){let t=0;for(const id in s.doses){if(id==="llevat"||TOP.includes(id))continue;t+=s.doses[id];}return t+P0("llevat",s)/YT[s.p.yt][0];}
 
 function model(s,tab){
   const y=P0("llevat",s);const pf=s.p.pf;
   const boost=pf==="none"?0:s.p.pfPct/100*(pf==="biga"?1.2:pf==="vella"?1:1.5);
   const yeff=Math.max(.02,y+boost);
   const E=1+Math.max(0,P0("sucre",s)+P0("mel",s)-5)*.04+P0("mantega",s)*.01+P0("ou",s)*.003;
-  const FULL=3*Math.pow(yeff/2,-.6)*E;
-  const share=tab==="motlle"?.5:.62;const Ta=s.p.Ta,ra=rate(Ta);
+  const FULL=3*Math.pow(yeff/2,-.6)*E*(tab==="coca"?.7:1);
+  const share=tab==="motlle"?.5:tab==="coca"?.75:.62;const Ta=s.p.Ta,ra=rate(Ta);
   const o={y,boost,yeff,E,FULL,share,ra};
   if(!s.p.cold){o.bulk=share*FULL/ra;o.proof=(1-share)*FULL/ra;o.total=o.bulk+o.proof;}
   else{
@@ -108,20 +112,20 @@ function phasesPa(s,C,tab){
 function makeRecipe(tab){
   const isM=tab==="motlle";
   const R={
-    name:{barra:"Barra",rodo:"Rodó",motlle:"Pa de motlle"}[tab],
+    name:{barra:"Barra",rodo:"Rodó",motlle:"Pa de motlle",coca:"Coca de forner"}[tab],
     lotTitle:"La pastada",calcTitle:"Massa, prefermet i temps",mixTitle:"Fórmula (% forner)",
-    measure:{label:"Farina total",unit:"g",min:200,max:4000,step:50,def:{barra:500,rodo:750,motlle:450}[tab],k:.01,base:500,
+    measure:{label:"Farina total",unit:"g",min:200,max:4000,step:50,def:{barra:500,rodo:750,motlle:450,coca:500}[tab],k:.01,base:500,
       hint:(s,C)=>`Massa total ≈ <b class="num">${nf(C.dough,0)} g</b> · ${s.p.pcs} ${isM?(s.p.pcs>1?"motlles":"motlle"):(s.p.pcs>1?"peces":"peça")} de ≈ <b class="num">${nf(C.dough/s.p.pcs,0)} g</b>`},
     pct:true,perLabel:"% forner",totLabel:"Grams",
-    fam:FAM,famOrd:FAMORD,ing:ALL.filter(id=>isM||!["lletpols"].includes(id)),
-    req:["farina","sal","llevat"].concat(isM?[]:["aigua"]),derived:["farina"],noLevel:["ba"],
+    fam:FAM,famOrd:FAMORD,ing:ALL.filter(id=>(isM||id!=="lletpols")&&(tab==="coca"||!TOP.includes(id))),
+    req:["farina","sal","llevat"].concat(isM?[]:["aigua"]),derived:["farina"],noLevel:["ba","so"],
     famMax:{fa:4,ex:3,en:5},
     derive:s=>{let o=0;for(const id of ["integral","segol","espelta","semola"])o+=P0(id,s);s.doses.farina=Math.max(0,100-o);},
     amount:(x,v,s,K)=>x.id==="llevat"?v*K/YT[s.p.yt][0]:v*K,
     fmtTot:(x,a,s)=>{if(x.id==="llevat")return `${nf(a,a<10?1:0)} g <span class="eqh">${YT[s.p.yt][1]}</span>`;return a<10?nf(a,1)+" g":nf(a>=200?Math.round(a/5)*5:Math.round(a),0)+" g"+(x.id==="ou"?` <span class="eqh">(≈${nf(Math.max(.5,Math.round(a/50*2)/2),1)} ${Math.round(a/50*2)/2===1?"ou":"ous"})</span>`:"");},
     per:(x,v,s)=>x.id==="llevat"?`${nf(v,2)} % fresc`:nf(v,v<1?2:v<10?1:0)+" %",
     params:[
-      {id:"pcs",label:isM?"Nombre de motlles":"Nombre de peces",type:"number",min:1,max:30,step:1,def:{barra:3,rodo:1,motlle:1}[tab],noCustom:true},
+      {id:"pcs",label:isM?"Nombre de motlles":"Nombre de peces",type:"number",min:1,max:30,step:1,def:{barra:3,rodo:1,motlle:1,coca:1}[tab],noCustom:true},
       ...(isM?[
         {id:"pan",label:"Motlle",type:"select",def:"1kg",opts:[["500g","Petit 20×10×8 cm (≈1,4 L)"],["1kg","Estàndard 25×11×10 cm (≈2,4 L)"],["pull","Pullman 30×10×10 cm (≈3 L)"],["gran","Gran 15×15×40 cm amb tapa (≈9 L)"]],noCustom:true},
         {id:"tz",label:"Tangzhong (escaldat de farina amb llet)",type:"check",def:true,sec:"Molla"},
@@ -157,7 +161,7 @@ function makeRecipe(tab){
     loadNote:(s,C)=>`hidratació ${isM?"efectiva ":""}${nf(hyd(s),0)} % · ${nf(C.dough,0)} g de massa`,
     pdfTaste:["Crosta","Molla","Aroma","Gust"],
     how:HOW[tab],
-    def:{barra:"baguet",rodo:"pages",motlle:"abrioixat"}[tab],
+    def:{barra:"baguet",rodo:"pages",motlle:"abrioixat",coca:"forner"}[tab],
     profiles:PROFILES[tab]
   };
   return R;
@@ -217,7 +221,7 @@ function calcPa(s,tab){
   C.liquidTemp=`${nf(Math.min(40,Math.max(2,Tw)),0)} °C`;
   C.liquidName=isM&&g("aigua")===0&&g("llet")>0?"Llet":"Aigua";
   rows.push([C.liquidName+" a",C.liquidTemp]);
-  const oven=ovenPa(s,tab,dough/s.p.pcs);C.oven=oven;
+  const oven=ovenPa(s,tab,dough/s.p.pcs);if(tab==="coca")rows.push(["Per sobre (oli, sucre i anís)",nf(g("olisobre")+g("sucresobre")+g("anis"),0)+" g"]);C.oven=oven;
   rows.push(["Forn",oven.t]);
   C.rows=rows;
   C.note=`Temps a ${s.p.Ta} °C amb el model: llevat fresc equivalent ${nf(o.yeff,2)} %${o.boost?" (inclou el prefermet)":""}. És una guia: mira la massa, que ha de créixer un 50–75% en bloc${isM?" i sobrepassar 1–2 cm la vora del motlle":""}.`;
@@ -225,11 +229,13 @@ function calcPa(s,tab){
   return C;
 }
 function ovenPa(s,tab,w){
+  if(tab==="coca")return {T:250,min:15,t:"250 °C, 13–18 min"};
   if(tab==="barra"){const m=Math.round(18+.02*(w-250));return {T:240,min:m,t:`240 °C amb vapor, ${m}–${m+4} min`};}
   if(tab==="rodo"){const m=Math.round(40+15*(w/1000-.8));return {T:250,min:m,t:`250 °C, ${Math.round(m*.5)} min tapat + ${Math.round(m*.5)}–${Math.round(m*.5)+5} destapat`};}
   const m=Math.round(30+12*(w/1000-.8));return {T:180,min:m,t:`180 °C, ${m}–${m+5} min (94 °C a dins)`};
 }
 function recPa(s,C,tab){
+  if(tab==="coca")return {title:"Farina recomanada",main:"Farina de força (W 300–330)",sub:"com la del reel",why:"Amb un 84% d'aigua cal un gluten fort: aguanta el gas i dona els alvèols grans."};
   const w=P0("integral",s)+P0("segol",s)+P0("espelta",s);
   if(tab==="motlle")return {title:"Farina recomanada",main:"Farina de força (W 300–350, 12–13% proteïna)",sub:"Manitoba o «gran fuerza»",why:"Els greixos i el sucre debiliten el gluten: cal una farina forta perquè la molla quedi esfilagarsada i el pa pugi per sobre del motlle."};
   if(tab==="barra")return {title:"Farina recomanada",main:"Farina panificable (W 180–250, 11–12% proteïna)",sub:w?`+ ${nf(w,0)}% d'altres farines`:"",why:"Una farina mitjana dona barres extensibles, crosta fina i molla alveolada. Amb força, la barra queda dura i costa allargar-la."};
@@ -263,6 +269,8 @@ function warnPa(s,C,tab){
       else if(P0("aigua",s)*s.n/100<C.pf.w&&P0("llet",s)>0)w.push(["info","El prefermet es fa amb aigua, i aquesta aigua es descompta de la llet de la massa: la llet total és la de la fórmula."]);}
     if(s.p.pf==="vella")w.push(["info","La massa vella porta sal (2%): ja està descomptada de la massa final."]);
   }
+  if(tab==="coca"){if(P0("anis",s))w.push(["info","Flamejar és opcional. Si ho fas: forn i campana apagats, coca sobre la safata, res inflamable a prop i no tiris mai anís des de l'ampolla sobre la flama."]);
+    w.push(["info","La massa és molt tova: pasta-la i plega-la amb les mans mullades, sense afegir-hi farina."]);}
   if(tab==="barra"){
     const pw=C.dough/s.p.pcs;if(pw<200||pw>420)w.push(["warn",`Barres de ${nf(pw,0)} g: per a un forn de casa van bé entre 220 i 380 g.`]);
     if(P0("segol",s)>15)w.push(["warn","Més del 15% de sègol en una barra: la massa no aguanta la forma allargada."]);
@@ -310,7 +318,15 @@ function tlPa(s,C,tab){
   ev.push([t,`${C.batches>1?`Pasta en ${C.batches} amassades iguals de ${nf(C.batchFlour,0)} g de farina, una darrere l'altra`:"Pasta"}${s.p.pf!=="none"?" amb el prefermet":""}. ${C.liquidName} a ${C.liquidTemp}; massa a ≈${isM?25:24} °C.${isM&&P0("mantega",s)>0?" Mantega quan faci vel.":""}`]);
   const t0=t+(isM?.4:.25);
   if(!isM&&hyd(s)>=68){const lim=s.p.cold?s.p.pre:o.bulk;const n=Math.min(3,Math.floor(lim/.5));for(let i=1;i<=n;i++)ev.push([t0+i*.5-.5+.5,`Plec ${i}: estira i plega la massa sobre ella mateixa (4 costats).`]);}
-  if(!s.p.cold){
+  if(tab==="coca"){
+    let tb;if(!s.p.cold)tb=t0+o.bulk;else{const tin=t0+s.p.pre;ev.push([tin,`A la nevera (${s.p.Tf} °C) en un bol untat i tapat.`]);ev.push([tin+s.p.fH,"Treu el bol de la nevera."]);tb=tin+s.p.fH+o.after;}
+    const te=tb+o.proof,q=id=>nf(P0(id,s)*s.n/100,0);
+    ev.push([tb,`Aboca la massa sobre paper de forn untat${s.p.pcs>1?`, parteix-la en ${s.p.pcs}`:""} i dona-li forma allargada amb molta cura, sense treure'n el gas. Deixa-la reposar tapada.`]);
+    ev.push([Math.max(tb,te-.75),`Encén el forn a ${C.oven.T} °C amb la safata o la pedra a dins.`]);
+    ev.push([te,`Ruixa-la amb ${q("olisobre")} g d'oli, enfonsa-hi els dits fins al fons i reparteix ${q("sucresobre")} g de sucre i ${q("anis")} g d'anís.`]);
+    ev.push([te+.08,`Al forn: ${C.oven.t}, fins que sigui ben daurada.`]);
+    ev.push([te+.35,`Treu-la a una reixa.${P0("anis",s)?" Si vols, escalfa una mica més d'anís en un cullerot i flameja-la amb molta cura.":""}`]);
+  }else if(!s.p.cold){
     const tb=t0+o.bulk;const igp=tab==="rodo"&&s.profile==="igp";
     ev.push([tb,isM?"Divideix, boleja en 2–3 boles per motlle i posa-les al motlle untat.":igp?"Divideix i boleja. Repòs en bola de 20 min sobre fusta o roba, tapat.":"Divideix i preforma. Repòs de 20 min tapat."]);
     let tf=tb;if(!isM){tf=tb+.33;ev.push([tf,tab==="barra"?"Forma les barres i posa-les sobre una tela enfarinada, amb plecs entre peces.":igp?"Funyit: prem la massa amb les mans i plega-la cap al centre fins a fer una bola. Posa-la al cistell enfarinat amb els plecs AVALL.":"Forma el rodó i posa'l al cistell enfarinat, costura amunt."]);}
@@ -325,10 +341,11 @@ function tlPa(s,C,tab){
     const te=tf+o.proof-.5;ev.push([Math.max(tf,te-.75),`Encén el forn a ${C.oven.T} °C.`]);
     ev.push([te,`Al forn: ${C.oven.t}.`]);ev.push([te+C.oven.min/60,"Refreda-ho sobre una reixa (mínim 1 h)."]);
   }
-  const tail=[["Conservació",tab==="barra"?"El mateix dia; l'endemà, 5 min al forn. Congela-la el dia que la fas.":tab==="rodo"?"3–4 dies en una bossa de tela, tall avall. Es congela a llesques.":"4–5 dies en una bossa tancada. Es congela a llesques."]];
+  const tail=[["Conservació",tab==="coca"?"Com més fresca millor. L'endemà, 3–4 min al forn.":tab==="barra"?"El mateix dia; l'endemà, 5 min al forn. Congela-la el dia que la fas.":tab==="rodo"?"3–4 dies en una bossa de tela, tall avall. Es congela a llesques.":"4–5 dies en una bossa tancada. Es congela a llesques."]];
   return {ev,tail};
 }
 const HOW={
+  coca:["Barreja la farina, l'aigua i el llevat amb una espàtula fins que no quedi farina seca.","Afegeix la sal i després l'oli, i pasta-ho amb la mà mullada fins que s'absorbeixi.","Fes plecs: estira la massa i plega-la sobre ella mateixa. Tapa el bol i deixa-la fermentar a temperatura ambient fins que dobli i faci bombolles.","Aboca-la sobre paper de forn i estira-la amb els dits, sense desgasificar-la.","Oli, sucre i anís per sobre, i al forn ben calent."],
   barra:["Si la massa és força hidratada, barreja farina i aigua 30 min abans (autòlisi) i afegeix-hi després la sal i el llevat.","Pasta 8–10 min fins que sigui llisa. Amb hidratacions altes, pasta poc i fes plecs durant el bloc.","Divideix sense desgasificar del tot, preforma rectangles enrotllats i deixa'ls reposar tapats.","Forma les barres plegant cap a tu i segellant; allarga-les rodant des del centre.","Fes 3–5 grenyes gairebé paral·leles amb una fulla. Vapor els primers 10 min: aboca un got d'aigua en una safata calenta.","Les últimes 2–3 min, obre la porta perquè surti el vapor i la crosta s'assequi."],
   rodo:["Pasta fins que la massa faci vel; si porta molt integral o sègol, pasta menys i fes-hi plecs.","Formar: plega les vores al centre, gira-la i tensa la superfície arrossegant-la cap a tu.","Cistell (banneton) enfarinat amb farina d'arròs: no s'enganxa.","Gira-la sobre paper de forn, fes un tall decidit de 1 cm i posa-la a l'olla de ferro calenta. El tapat fa el vapor.","Està cuit quan sona buit per sota i fa 96–98 °C a dins."],
   motlle:s=>[
@@ -340,6 +357,10 @@ const HOW={
   ]
 };
 const PROFILES={
+  coca:{
+    forner:{name:"Com la del reel",desc:"De Caprichos de Aries: 84% d'aigua, poc llevat i tot a temperatura ambient",d:{farina:100,aigua:84,sal:2,llevat:1,oli:4,olisobre:4,sucresobre:8,anis:5},p:{pcs:1,Ta:22,cold:false}},
+    nevera:{name:"De nevera",desc:"La mateixa massa amb el bloc 18 h en fred",d:{farina:100,aigua:82,sal:2,llevat:.6,oli:4,olisobre:4,sucresobre:8,anis:5},p:{pcs:1,cold:true,pre:1,fH:18}}
+  },
   barra:{
     baguet:{name:"Baguet de poolish",desc:"Crosta fina i cruixent, molla oberta",d:{farina:100,aigua:68,sal:2,llevat:1.2},p:{pf:"poolish",pfPct:30,pfH:12,pfT:20,pcs:3}},
     rustica:{name:"Barra rústica de nevera",desc:"Bloc en fred 16 h, 15% integral, més sabor",d:{farina:85,integral:15,aigua:74,sal:2,llevat:.9},p:{cold:true,pre:1,fH:16,pcs:3}},
@@ -365,10 +386,10 @@ const PROFILES={
 
 window.PAGE={
   key:"pa-casola",title:"Obrador de pa",titleShort:"PA",
-  lede:"Barra, rodó i pa de motlle amb percentatges de forner. Tria la farina, la hidratació i el prefermet, i calcula els temps segons el llevat i la temperatura, també amb el bloc a la nevera.",
+  lede:"Barra, rodó, pa de motlle i coca de forner amb percentatges de forner. Tria la farina, la hidratació i el prefermet, i calcula els temps segons el llevat i la temperatura, també amb el bloc a la nevera.",
   where:{S:"Súper",B:"Botiga especialitzada / molí",C:"De casa"},
-  ing:ING,tabOrd:["barra","rodo","motlle"],
-  recipes:{barra:makeRecipe("barra"),rodo:makeRecipe("rodo"),motlle:makeRecipe("motlle")},
+  ing:ING,tabOrd:["barra","rodo","motlle","coca"],
+  recipes:{barra:makeRecipe("barra"),rodo:makeRecipe("rodo"),motlle:makeRecipe("motlle"),coca:makeRecipe("coca")},
   pdf:{INK:[34,28,22],MUT:[91,81,70],ACC:[163,64,26],LN:[226,216,202],BAR:[208,138,60],RED:[168,37,27]}
 };
 })();
