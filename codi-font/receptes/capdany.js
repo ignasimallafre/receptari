@@ -1,4 +1,4 @@
-// ===== Sopar de Cap d'Any: ous farcits amb gambes a l'allet bombes de la Barceloneta i amanida russa =====
+// ===== Sopar de Cap d'Any: ous farcits amb gambes a l'allet bombes de la Barceloneta i ensaladilla russa =====
 (function(){
 const nf=(n,d)=>(isFinite(n)?n:0).toLocaleString("ca-ES",{maximumFractionDigits:d,minimumFractionDigits:0});
 // [id,fam,ca,es,sci,funció,unitat,min,max,pas,típic,on,v,escalat]
@@ -34,32 +34,30 @@ const ING=[
  ["allai","ai","All de l'allioli","","Allium sativum","Sense el germen","g",0,3,.25,1,"S",{all:4}],
  ["oliai","ai","Oli suau per a l'allioli","","","Gira-sol o mig i mig amb oliva","ml",0,30,1,15,"S",{crem:3}],
  ["ouai","ai","Ou per a l'allioli","","","Ajuda a lligar; molt fresc","u",0,.25,.025,.1,"S",{}],
- // Amanida russa
- ["patate","eb","Patata","","Solanum tuberosum","Cuita amb pell i freda, a daus petits","g",0,150,5,60,"S",{crem:2}],
- ["pastanaga","eb","Pastanaga","","Daucus carota","Dolçor i color","g",0,60,5,25,"S",{}],
- ["pesols","eb","Pèsols","","Pisum sativum","Fins i tendres","g",0,50,5,25,"S",{}],
- ["oud","ep","Ou dur","","","A daus o per decorar","u",0,1,.05,.5,"S",{crem:2}],
- ["guatlla","ep","Guatlla cuita (o perdiu)","","Coturnix coturnix","Substitueix el grèvol de l'original","g",0,60,5,30,"X",{}],
- ["llagosti","ep","Cues de cranc de riu o llagostins cuits","","","El luxe de l'original","g",0,50,5,25,"P",{mar:4}],
- ["llengua","ep","Llengua de vedella cuita","","","A la versió dels ajudants d'Olivier","g",0,40,5,0,"X",{}],
- ["cuixot","ep","Cuixot dolç","","","A daus, com a la versió soviètica","g",0,60,5,40,"S",{}],
- ["tonyina","ep","Tonyina en oli","","Thunnus albacares","La clàssica d'aquí","g",0,50,5,30,"S",{mar:3}],
- ["cogombre","ee","Cogombrets en vinagre","","Cucumis sativus","Àcid i cruixent","g",0,45,1,20,"S",{}],
- ["taperes","ee","Tàperes","","Capparis spinosa","Salinitat i punt àcid","g",0,6,.5,3,"S",{}],
+ // Ensaladilla russa
+ ["patate","eb","Patata","","Solanum tuberosum","Cuita amb pell, freda i aixafada a trossos","g",0,150,5,70,"S",{crem:2}],
+ ["pastanaga","eb","Pastanaga","","Daucus carota","Dolçor i color","g",0,60,5,20,"S",{}],
+ ["pesols","eb","Pèsols","","Pisum sativum","Fins i tendres","g",0,50,5,15,"S",{}],
+ ["oud","ep","Ou dur","","","Picat i ratllat per sobre","u",0,1,.05,.375,"S",{crem:2}],
+ ["tonyina","ep","Tonyina en oli","","Thunnus albacares","Ben escorreguda","g",0,60,5,30,"S",{mar:3}],
+ ["ventresca","ep","Ventresca de tonyina","","Thunnus alalunga","Melosa, per coronar","g",0,40,5,20,"S",{mar:3}],
+ ["llagosti","ep","Gambes o llagostins cuits","","","Dolçor de mar","g",0,60,5,35,"P",{mar:4}],
+ ["pop","ep","Pop cuit","","Octopus vulgaris","A rodanxes, per sobre","g",0,60,5,35,"P",{mar:4}],
+ ["anxova","ep","Anxoves en oli","","Engraulis encrasicolus","Salinitat intensa","g",0,10,.5,5,"S",{mar:3}],
  ["olivesam","ee","Olives verdes sense pinyol","","Olea europaea","A trossets","g",0,25,1,10,"S",{}],
- ["enciam","ee","Enciam","","Lactuca sativa","Al llit del plat","g",0,25,1,10,"S",{}],
- ["cebat","ee","Ceba tendra","","Allium cepa","Molt picada","g",0,15,1,8,"S",{pic:1}],
- ["poma","ee","Poma àcida","","Malus domestica","Frescor","g",0,30,1,15,"S",{}],
- ["maiopotam","em","Maionesa de pot","","","La segura i ràpida","g",0,70,5,35,"S",{crem:3}],
+ ["piparra","ee","Piparres en vinagre","","Capsicum annuum","Àcid i un punt picant","g",0,20,1,8,"S",{pic:2}],
+ ["cogombre","ee","Cogombrets en vinagre","","Cucumis sativus","Àcid i cruixent","g",0,30,1,10,"S",{}],
+ ["piquillo","ee","Pebrot del piquillo","","Capsicum annuum","El vermell de sobre","g",0,30,1,12,"S",{}],
+ ["pvera","ee","Pebre vermell de la Vera","","Capsicum annuum","Fumat, per sobre el pop","g",0,1,.1,.3,"S",{pic:1}],
  ["ouem","em","Ou per a la maionesa","","","Cru: ha de ser molt fresc","u",0,.4,.025,.125,"S",{crem:1}],
- ["oliem","em","Oli d'oliva suau","","Olea europaea","O mig i mig amb gira-sol","ml",0,50,1,30,"S",{crem:3}],
- ["mostassa","em","Mostassa","","","Ajuda a lligar; la salsa d'Olivier en portava","g",0,3,.25,1,"S",{pic:1}],
- ["vinagrem","em","Vinagre de vi blanc","","","Punt àcid","ml",0,4,.25,1,"C",{}]
+ ["oliem","em","Oli de gira-sol","","Helianthus annuus","Amb un raig d'oliva si t'agrada","ml",0,50,1,30,"S",{crem:3}],
+ ["vinagrem","em","Vinagre o suc de llimona","","","Punt àcid","ml",0,4,.25,1,"C",{}],
+ ["maiopotam","em","Maionesa de pot","","","La segura i ràpida","g",0,70,5,0,"S",{crem:3}]
 ];
 const FAM={ba:"Ous i farciment",al:"Allada",mn:"Maionesa",ac:"Acabat",pu:"Puré",fa:"Farciment",ar:"Arrebossat",br:"Salsa brava",ai:"Allioli",eb:"Verdures",ep:"Proteïna",ee:"Encurtits i frescos",em:"Maionesa i amaniment"};
 const OUS=["ou","gamba","pernil","all","oliva","bitxo","pebrev","oumaio","girasol","maio","cibulet"];
 const BOMB=["patata","carn","ceba","allf","tomaq","viranci","picant","farina","ouar","pan","olib","pdolc","pcoent","farbr","brou","vinagre","allai","oliai","ouai"];
-const RUSSA=["patate","pastanaga","pesols","oud","guatlla","llagosti","llengua","cuixot","tonyina","cogombre","taperes","olivesam","enciam","cebat","poma","maiopotam","ouem","oliem","mostassa","vinagrem"];
+const RUSSA=["patate","pastanaga","pesols","oud","tonyina","ventresca","llagosti","pop","anxova","olivesam","piparra","cogombre","piquillo","pvera","ouem","oliem","vinagrem","maiopotam"];
 const DIMS=[["pic","Picant"],["all","All"],["mar","Marí"],["crem","Cremós"]];
 const P0=(id,s)=>s.doses[id]||0;
 const amt=(x,a)=>x.id==="gamba"?`≈${Math.round(a*3/40)} peces (${nf(a,0)} g pelades)`:x.unit==="u"?(n=>`${n} ${n===1?"ou":"ous"}`)(Math.max(1,Math.ceil(a-.05))):`${nf(a,a<10?1:0)} ${x.unit}`;
@@ -153,42 +151,41 @@ const bombes={
   }
 };
 const russa={
-  name:"Amanida russa",lotTitle:"L'amanida",calcTitle:"Quantitat i repòs",mixTitle:"Ingredients",
+  name:"Ensaladilla russa",lotTitle:"L'ensaladilla",calcTitle:"Quantitat i repòs",mixTitle:"Ingredients",
   measure:{label:"Persones",unit:"persones",min:2,max:24,step:1,def:8,k:1,base:1,
     hint:(s,C)=>`Com a entrant, ≈<b class="num">${nf(C.per,0)} g</b> per persona`},
   perLabel:"Per persona",totLabel:"Total",per,fmtTot:amt,
   fam:FAM,famOrd:["eb","ep","ee","em"],ing:RUSSA,req:["patate"],noLevel:["eb","ep","ee","em"],famMax:{},
-  params:[{id:"fred",label:"Repòs a la nevera (amanida)",type:"range",min:1,max:8,step:1,def:3,fmt:v=>v+" h"}],
+  params:[{id:"fred",label:"Repòs a la nevera",type:"range",min:1,max:8,step:1,def:3,fmt:v=>v+" h"}],
   dims:DIMS,dimMax:10,
   calc:s=>{const C={};
-    C.per=["patate","pastanaga","pesols","guatlla","llagosti","llengua","cuixot","tonyina","cogombre","taperes","olivesam","cebat","poma","maiopotam","oliem"].reduce((a,id)=>a+P0(id,s),0)+P0("oud",s)*55+P0("ouem",s)*55;
-    C.rows=[["§","Amanida"],["Per persona",nf(C.per,0)+" g",true],["Total",nf(C.per*s.n/1000,1)+" kg",true],["§","Organització"],["Repòs a la nevera",s.p.fred+" h",true]];
-    C.note="L'enciam és per al llit del plat i no compta al pes.";
+    C.per=["patate","pastanaga","pesols","tonyina","ventresca","llagosti","pop","anxova","olivesam","piparra","cogombre","piquillo","maiopotam","oliem"].reduce((a,id)=>a+P0(id,s),0)+P0("oud",s)*55+P0("ouem",s)*55;
+    C.rows=[["§","Ensaladilla"],["Per persona",nf(C.per,0)+" g",true],["Total",nf(C.per*s.n/1000,1)+" kg",true],["§","Organització"],["Repòs a la nevera",s.p.fred+" h",true]];
     C.summary=`${s.n} persones · ${nf(C.per*s.n/1000,1)} kg · nevera ${s.p.fred} h`;return C;},
   warn:(s,C)=>{const w=[];
     if(P0("ouem",s))w.push(["bad","Maionesa amb ou cru: ou molt fresc, feta el mateix dia, sempre a la nevera i el que sobri, fora en 24 h. Si hi ha embarassades, gent gran, criatures petites o algú amb les defenses baixes, fes servir maionesa de pot."]);
     if(P0("ouem",s)&&!P0("oliem",s))w.push(["warn","Falta l'oli per lligar la maionesa."]);
     if(!P0("ouem",s)&&!P0("maiopotam",s))w.push(["warn","Sense maionesa no lliga."]);
-    w.push(["info","Talla-ho tot a daus igual de petits i amaneix-ho quan sigui ben fred. No la tinguis més d'1 h fora de la nevera."]);return w;},
-  rec:s=>({title:"Sobre l'original",main:"Lucien Olivier, Moscou, dècada de 1860",sub:"la recepta exacta no es coneix",why:"El perfil «Olivier» adapta la versió publicada el 1894: grèvol (aquí guatlla), crancs de riu, patata, cogombre, enciam, tàperes, olives i maionesa. Les quantitats són orientatives."}),
+    w.push(["info","Amaneix-ho quan sigui ben fred, salpebra la patata abans de la maionesa i no la tinguis més d'1 h fora de la nevera."]);return w;},
+  rec:s=>({title:"Per triomfar",main:"Patata aixafada a trossos, no a daus perfectes",sub:"i la maionesa en dues vegades",why:"Una part de la maionesa lliga la barreja i la resta la cobreix. Un raig de l'oli de la tonyina o del suc dels encurtits li dona gust."}),
   tl:{mode:"h",startLabel:"Comences (dia i hora)",defTime:"10:00",defStart:"2026-12-31T10:00"},
   timeline:(s,C)=>{const ev=[];const home=P0("ouem",s)>0;
-    const has=ids=>ids.filter(id=>P0(id,s)>0);
-    const bull=[has(["patate"]).length?q(s,"patate")+" de patata amb pell":"",P0("pastanaga",s)?q(s,"pastanaga")+" de pastanaga":"",P0("oud",s)?eggs(P0("oud",s)*s.n)+" (10 min)":""].filter(Boolean).join(", ");
+    const bull=[q(s,"patate")+" de patata amb pell",P0("pastanaga",s)?q(s,"pastanaga")+" de pastanaga":"",P0("oud",s)?eggs(P0("oud",s)*s.n)+" (10 min)":""].filter(Boolean).join(", ");
     ev.push([0,`Bull per separat: ${bull}.${P0("pesols",s)?" Els pèsols, 3–5 min i a aigua freda.":""}`]);
-    if(P0("guatlla",s))ev.push([.3,`Cou les guatlles (rostides o bullides, 25–30 min), deixa-les refredar i esfilagarsa ${q(s,"guatlla")} de carn.`]);
-    ev.push([1,"Deixa-ho refredar tot, pela i talla a daus petits, igual que la resta d'ingredients."]);
-    if(home)ev.push([1.7,`Maionesa: ${eggs(P0("ouem",s)*s.n)}, mostassa, vinagre i sal, i ${q(s,"oliem","ml")} d'oli a fil. A la nevera.`]);
-    ev.push([2,`Barreja-ho amb ${home?"unes dues terceres parts de la maionesa":"dues terceres parts de la maionesa de pot"}, tasta de sal i a la nevera ${s.p.fred} h.`]);
-    ev.push([2+s.p.fred,`Emplata${P0("enciam",s)?" sobre l'enciam":""}, cobreix amb la resta de maionesa i decora${P0("llagosti",s)?" amb les cues":""}${P0("olivesam",s)?" i les olives":""}.`]);
+    ev.push([1,"Deixa-ho refredar, pela, aixafa la patata a trossos i talla la resta petit."]);
+    if(home)ev.push([1.7,`Maionesa: ${eggs(P0("ouem",s)*s.n)}, sal, vinagre o llimona i ${q(s,"oliem","ml")} d'oli a fil. A la nevera.`]);
+    ev.push([2,`Barreja-ho amb dues terceres parts de la maionesa${home?"":" de pot"}, tasta de sal i a la nevera ${s.p.fred} h.`]);
+    const top=[["piquillo","tires de piquillo"],["oud","ou ratllat"],["ventresca","ventresca"],["llagosti","gambes"],["pop","pop amb pebre vermell"],["anxova","anxoves"],["piparra","piparres"],["olivesam","olives"]].filter(a=>P0(a[0],s)>0).map(a=>a[1]).join(", ");
+    ev.push([2+s.p.fred,`Emplata, cobreix amb la resta de maionesa${top?" i decora amb "+top:""}.`]);
     return {ev,tail:[["Avançar feina","Patata, pastanaga i ous bullits el dia abans, sencers i a la nevera."]]};},
   loadNote:(s,C)=>`${s.n} persones`,
   pdfTaste:["Cremositat","Acidesa","Textura","Sal"],
-  def:"olivier",
+  def:"tradicional",
   profiles:{
-    olivier:{name:"L'original (Olivier)",desc:"Moscou: guatlla, crancs de riu, encurtits i maionesa feta a casa",d:{patate:60,guatlla:30,llagosti:25,cogombre:20,taperes:3,olivesam:10,enciam:10,ouem:.125,oliem:30,mostassa:1,vinagrem:1}},
-    aqui:{name:"La clàssica d'aquí",desc:"Patata, pastanaga, pèsols, ou dur, tonyina i olives",d:{patate:80,pastanaga:25,pesols:20,oud:.5,tonyina:30,olivesam:10,maiopotam:40}},
-    sovietica:{name:"Soviètica de Cap d'Any",desc:"La que es menja a Rússia per Cap d'Any: cuixot, cogombrets i poma",d:{patate:60,pastanaga:25,pesols:30,oud:.5,cuixot:40,cogombre:25,cebat:8,poma:15,maiopotam:40}}
+    tradicional:{name:"La tradicional",desc:"Patata, pastanaga, pèsols, ou, tonyina, olives i piquillo",d:{patate:70,pastanaga:20,pesols:15,oud:.375,tonyina:30,olivesam:10,piquillo:12,ouem:.125,oliem:30,vinagrem:1}},
+    gambes:{name:"De gambes",desc:"Amb gambes a dins i a sobre: la més festiva",d:{patate:80,pastanaga:15,oud:.375,llagosti:45,olivesam:8,ouem:.125,oliem:32,vinagrem:1}},
+    gilda:{name:"Gilda",desc:"Ventresca, anxova, piparra i olives, com als bars del nord",d:{patate:80,oud:.25,tonyina:20,ventresca:20,anxova:5,piparra:8,olivesam:10,cogombre:8,ouem:.125,oliem:32,vinagrem:1}},
+    pop:{name:"Amb pop",desc:"Pop a sobre amb pebre vermell de la Vera",d:{patate:85,pastanaga:15,oud:.375,pop:40,olivesam:8,pvera:.3,ouem:.125,oliem:32,vinagrem:1}}
   }
 };
 window.PAGE={key:"cap-dany",title:"Sopar de Cap d'Any",titleShort:"CAP D'ANY",where:{S:"Súper",P:"Peixateria",X:"Carnisseria",C:"De casa"},ing:ING,tabOrd:["ous","bombes","russa"],recipes:{ous,bombes,russa},
