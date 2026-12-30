@@ -1,4 +1,4 @@
-// ===== Sopar de Cap d'Any: ous farcits amb gambes a l'allet bombes de la Barceloneta i ensaladilla russa =====
+// ===== Sopar de Cap d'Any: ous farcits amb gambes a l'allet bombes de la Barceloneta ensaladilla russa i steak tartar =====
 (function(){
 const nf=(n,d)=>(isFinite(n)?n:0).toLocaleString("ca-ES",{maximumFractionDigits:d,minimumFractionDigits:0});
 // [id,fam,ca,es,sci,funció,unitat,min,max,pas,típic,on,v,escalat]
@@ -52,16 +52,34 @@ const ING=[
  ["ouem","em","Ou per a la maionesa","","","Cru: ha de ser molt fresc","u",0,.4,.025,.125,"S",{crem:1}],
  ["oliem","em","Oli de gira-sol","","Helianthus annuus","Amb un raig d'oliva si t'agrada","ml",0,50,1,30,"S",{crem:3}],
  ["vinagrem","em","Vinagre o suc de llimona","","","Punt àcid","ml",0,4,.25,1,"C",{}],
- ["maiopotam","em","Maionesa de pot","","","La segura i ràpida","g",0,70,5,0,"S",{crem:3}]
+ ["maiopotam","em","Maionesa de pot","","","La segura i ràpida","g",0,70,5,0,"S",{crem:3}],
+ // Steak tartar
+ ["filet","tc","Filet de vedella","","Bos taurus","Peça sencera, tallada a ganivet","g",50,180,5,80,"X",{}],
+ ["rovell","tc","Rovells d'ou","","","Cru: lliga i suavitza","u",0,1,.125,.5,"S",{crem:3}],
+ ["escalunya","ts","Escalunya","","Allium ascalonicum","Molt picada","g",0,20,1,8,"S",{pic:1}],
+ ["taperest","ts","Tàperes","","Capparis spinosa","Salinitat i punt àcid","g",0,10,.5,4,"S",{}],
+ ["cogombret","ts","Cogombrets en vinagre","","Cucumis sativus","Cruixent i àcid","g",0,15,1,6,"S",{}],
+ ["cibt","ts","Cibulet","","Allium schoenoprasum","Fresc, al final","g",0,3,.25,1,"S",{}],
+ ["anxt","ts","Anxoves en oli","","Engraulis encrasicolus","Profunditat marina","g",0,6,.5,2,"S",{mar:3}],
+ ["dijon","ta","Mostassa de Dijon","","","La base de l'amaniment","g",0,10,.5,4,"S",{pic:2}],
+ ["perrins","ta","Salsa Worcestershire (Perrins)","","","Umami","ml",0,6,.5,2.5,"S",{mar:1}],
+ ["tabasco","ta","Tabasco","","Capsicum frutescens","Picant, al gust","ml",0,1.5,.1,.3,"S",{pic:4}],
+ ["olit","ta","Oli d'oliva verge extra","","Olea europaea","Melositat","ml",0,15,.5,6,"C",{crem:2}],
+ ["conyac","ta","Conyac o brandi","","","Aroma","ml",0,5,.5,1.5,"S",{}],
+ ["salt","ta","Sal en escates","","","Tasta abans de posar-ne més","g",0,2,.1,.8,"C",{}],
+ ["pebret","ta","Pebre negre","","Piper nigrum","Acabat de moldre","g",0,1,.05,.3,"C",{pic:1}],
+ ["parm","tx","Parmesà en encenalls","","","Per sobre","g",0,20,1,10,"S",{mar:1,crem:1}],
+ ["torrada","tx","Torradetes","","Triticum aestivum","El cruixent","g",0,60,5,30,"S",{}]
 ];
-const FAM={ba:"Ous i farciment",al:"Allada",mn:"Maionesa",ac:"Acabat",pu:"Puré",fa:"Farciment",ar:"Arrebossat",br:"Salsa brava",ai:"Allioli",eb:"Verdures",ep:"Proteïna",ee:"Encurtits i frescos",em:"Maionesa i amaniment"};
+const TARTAR=["filet","rovell","escalunya","taperest","cogombret","cibt","anxt","dijon","perrins","tabasco","olit","conyac","salt","pebret","parm","torrada"];
+const FAM={ba:"Ous i farciment",al:"Allada",mn:"Maionesa",ac:"Acabat",pu:"Puré",fa:"Farciment",ar:"Arrebossat",br:"Salsa brava",ai:"Allioli",eb:"Verdures",ep:"Proteïna",ee:"Encurtits i frescos",em:"Maionesa i amaniment",tc:"Carn i rovell",ts:"Picat",ta:"Amaniment",tx:"Per acompanyar"};
 const OUS=["ou","gamba","pernil","all","oliva","bitxo","pebrev","oumaio","girasol","maio","cibulet"];
 const BOMB=["patata","carn","ceba","allf","tomaq","viranci","picant","farina","ouar","pan","olib","pdolc","pcoent","farbr","brou","vinagre","allai","oliai","ouai"];
 const RUSSA=["patate","pastanaga","pesols","oud","tonyina","ventresca","llagosti","pop","anxova","olivesam","piparra","cogombre","piquillo","pvera","ouem","oliem","vinagrem","maiopotam"];
 const DIMS=[["pic","Picant"],["all","All"],["mar","Marí"],["crem","Cremós"]];
 const P0=(id,s)=>s.doses[id]||0;
-const amt=(x,a)=>x.id==="gamba"?`≈${Math.round(a*3/40)} peces (${nf(a,0)} g pelades)`:x.unit==="u"?(n=>`${n} ${n===1?"ou":"ous"}`)(Math.max(1,Math.ceil(a-.05))):`${nf(a,a<10?1:0)} ${x.unit}`;
-const per=(x,v)=>`${nf(v,2)} ${x.unit==="u"?"ou":x.unit}`;
+const amt=(x,a)=>x.id==="gamba"?`≈${Math.round(a*3/40)} peces (${nf(a,0)} g pelades)`:x.id==="rovell"?(n=>`${n} ${n===1?"rovell":"rovells"}`)(Math.max(1,Math.ceil(a-.05))):x.unit==="u"?(n=>`${n} ${n===1?"ou":"ous"}`)(Math.max(1,Math.ceil(a-.05))):`${nf(a,a<10?1:0)} ${x.unit}`;
+const per=(x,v)=>`${nf(v,2)} ${x.id==="rovell"?"rovell":x.unit==="u"?"ou":x.unit}`;
 const q=(s,id,u="g")=>`${nf(P0(id,s)*s.n,P0(id,s)*s.n<10?1:0)} ${u}`;
 const eggs=a=>(n=>`${n} ${n===1?"ou":"ous"}`)(Math.max(1,Math.ceil(a-.05)));
 
@@ -188,6 +206,42 @@ const russa={
     pop:{name:"Amb pop",desc:"Pop a sobre amb pebre vermell de la Vera",d:{patate:85,pastanaga:15,oud:.375,pop:40,olivesam:8,pvera:.3,ouem:.125,oliem:32,vinagrem:1}}
   }
 };
-window.PAGE={key:"cap-dany",title:"Sopar de Cap d'Any",titleShort:"CAP D'ANY",where:{S:"Súper",P:"Peixateria",X:"Carnisseria",C:"De casa"},ing:ING,tabOrd:["ous","bombes","russa"],recipes:{ous,bombes,russa},
+const tartar={
+  name:"Steak tartar",lotTitle:"El tàrtar",calcTitle:"Quantitat i servei",mixTitle:"Ingredients",
+  measure:{label:"Persones",unit:"persones",min:2,max:24,step:1,def:8,k:1,base:1,
+    hint:(s,C)=>`Com a entrant, <b class="num">${nf(P0("filet",s),0)} g</b> de filet per persona`},
+  perLabel:"Per persona",totLabel:"Total",per,fmtTot:amt,
+  fam:FAM,famOrd:["tc","ts","ta","tx"],ing:TARTAR,req:["filet"],noLevel:["tc","ts","ta","tx"],famMax:{},
+  params:[{id:"gel",label:"Minuts de congelador abans de tallar",type:"range",min:10,max:30,step:5,def:20,fmt:v=>v+" min"}],
+  dims:DIMS,dimMax:10,
+  calc:s=>{const C={};const f=P0("filet",s)*s.n;
+    C.rows=[["§","Tàrtar"],["Filet",nf(f,0)+" g",true],["Per persona",nf(P0("filet",s),0)+" g",true],["§","Organització"],["Amanir","just abans de servir",true]];
+    C.note="Demana el filet en una peça: tenint en compte el que netegis, compra'n un 10 % més.";
+    C.summary=`${s.n} persones · ${nf(f,0)} g de filet`;return C;},
+  warn:(s,C)=>{const w=[];
+    w.push(["bad","Carn i ou crus: no n'han de menjar embarassades, criatures petites, gent gran ni persones amb les defenses baixes."]);
+    w.push(["info","Compra el filet el mateix dia, demana'l sencer (no picat) i treballa amb la taula, el ganivet i les mans ben nets i la carn sempre freda."]);
+    if(P0("salt",s)&&(P0("anxt",s)>3||P0("taperest",s)>6))w.push(["warn","Anxoves i tàperes ja salen molt: posa la sal al final i tastant."]);return w;},
+  rec:s=>({title:"Truc",main:"Talla'l a ganivet, a daus de 3–4 mm",sub:"la picadora el xafa i l'escalfa",why:"Mitja hora abans de tallar-lo, al congelador uns minuts: s'endureix i es talla net. El bol, sobre gel."}),
+  tl:{mode:"h",startLabel:"Comences (dia i hora)",defTime:"20:00",defStart:"2026-12-31T20:00"},
+  timeline:(s,C)=>{const ev=[];
+    const picat=["escalunya","taperest","cogombret","cibt","anxt"].filter(id=>P0(id,s)>0).length;
+    const amanir=[["dijon","mostassa"],["perrins","Perrins"],["tabasco","tabasco"],["conyac","conyac"],["olit","oli a fil"],["salt","sal"],["pebret","pebre"]].filter(a=>P0(a[0],s)>0).map(a=>a[1]).join(", ");
+    if(picat)ev.push([0,"Pica molt fi l'escalunya i la resta del picat. A la nevera."]);
+    ev.push([.25,`Barreja l'amaniment${P0("rovell",s)?" amb els rovells":""}: ${amanir}. A la nevera.`]);
+    ev.push([.5,`Posa els ${q(s,"filet")} de filet al congelador ${s.p.gel} min.`]);
+    ev.push([.5+s.p.gel/60,"Neteja'l i talla'l a ganivet a daus petits, en un bol sobre gel."]);
+    ev.push([1,`Barreja carn, picat i amaniment, tasta i emplata amb un motlle.${P0("parm",s)?" Parmesà per sobre.":""}${P0("torrada",s)?" Serveix amb les torradetes.":""} A taula de seguida.`]);
+    return {ev,tail:[["Avançar feina","El picat i l'amaniment es poden preparar unes hores abans; la carn, no."]]};},
+  loadNote:(s,C)=>`${s.n} persones`,
+  pdfTaste:["Carn","Acidesa","Picant","Sal"],
+  def:"classic",
+  profiles:{
+    classic:{name:"El clàssic",desc:"Rovell, mostassa, tàperes, cogombrets i Perrins",d:{filet:80,rovell:.5,escalunya:8,taperest:4,cogombret:6,cibt:1,anxt:2,dijon:4,perrins:2.5,tabasco:.3,olit:6,conyac:1.5,salt:.8,pebret:.3,torrada:30}},
+    suau:{name:"Suau",desc:"Sense picant ni anxova, per a qui no n'ha menjat mai",d:{filet:80,rovell:.5,escalunya:5,taperest:3,cogombret:5,cibt:1,dijon:2,perrins:1.5,olit:8,salt:.8,pebret:.2,torrada:30}},
+    italiana:{name:"A la italiana",desc:"Oli, anxova, tàperes i parmesà",d:{filet:80,taperest:5,anxt:3,cibt:1,olit:10,salt:.6,pebret:.3,parm:10,torrada:30}}
+  }
+};
+window.PAGE={key:"cap-dany",title:"Sopar de Cap d'Any",titleShort:"CAP D'ANY",where:{S:"Súper",P:"Peixateria",X:"Carnisseria",C:"De casa"},ing:ING,tabOrd:["ous","bombes","russa","tartar"],recipes:{ous,bombes,russa,tartar},
   pdf:{INK:[34,28,22],MUT:[91,81,70],ACC:[163,64,26],LN:[226,216,202],BAR:[208,138,60],RED:[168,37,27]}};
 })();
