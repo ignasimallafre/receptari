@@ -262,12 +262,13 @@ const ING=[
  ["ametlla","co","Ametlla laminada","","Prunus dulcis","Torrada i cruixent","g",0,20,1,0,"S",{cru:3}],
  ["xocolata","co","Pepites de xocolata negra","","Theobroma cacao","Per sobre, amb el sucre","g",0,30,1,0,"S",{dol:1,arom:2}],
  ["crema","co","Crema pastissera","","","En línies, per sobre, abans d'enfornar","g",0,40,1,0,"C",{dol:2}],
+ ["anis","co","Anís dolç (ml)","","","En sortir del forn, i flamejat","g",0,15,1,10,"S",{arom:3,cru:1}],
  ["pintar","co","Ou per pintar","","","Brillantor; 1 ou batut amb una mica de llet","g",0,15,1,7,"S",{}]
 ];
 const FAM={fa:"Farina",li:"Líquids, sal i llevat",gr:"Mantega i sucre",ar:"Aromes",co:"Coberta i farcit"};
 const FAMORD=["fa","li","gr","ar","co"];
 const P0=(id,s)=>s.doses[id]||0;
-const COB=["sucrecob","perlat","ametlla","xocolata","crema","pintar"];
+const COB=["sucrecob","perlat","ametlla","xocolata","crema","anis","pintar"];
 // hidratació de la détrempe: aigua + aigua de la llet i de la mantega de la massa
 const hyd=s=>P0("aigua",s)+.87*P0("llet",s)+.16*P0("mantega",s);
 const fatPct=s=>(P0("mantega",s)+P0("mantegatour",s))*.82+P0("llet",s)*.036;
@@ -293,7 +294,7 @@ const R={
   pct:true,perLabel:"% forner",totLabel:"Grams",
   fam:FAM,famOrd:FAMORD,ing:ING.map(a=>a[0]),req:["farina","sal","llevat","mantegatour"],derived:["farina"],derive:s=>{s.doses.farina=100;},noLevel:["fa","li","gr"],famMax:{ar:3,co:4},
   amount:(x,v,s,K)=>x.id==="llevat"?v*K/YT[s.p.yt][0]:v*K,
-  fmtTot:(x,a,s)=>{if(x.id==="llevat")return `${nf(a,1)} g <span class="eqh">${YT[s.p.yt][1]}</span>`;return (a<10?nf(a,1):nf(Math.round(a),0))+" g";},
+  fmtTot:(x,a,s)=>{if(x.id==="llevat")return `${nf(a,1)} g <span class="eqh">${YT[s.p.yt][1]}</span>`;return (a<10?nf(a,1):nf(Math.round(a),0))+(x.id==="anis"?" ml":" g");},
   per:(x,v)=>x.id==="llevat"?`${nf(v,1)} % fresc`:nf(v,v<1?2:v<10?1:0)+" %",
   params:[
     {id:"pcs",label:"Nombre de coques",type:"number",min:1,max:4,step:1,def:1,noCustom:true,rerender:true,onSet:fitFlour},
@@ -366,6 +367,7 @@ const R={
     if(P0("xocolata",s)&&P0("sucrecob",s)>14)w.push(["info","Xocolata i molt sucre per sobre: es cremen abans. Baixa el forn 10 °C a l'últim tram si fosqueja."]);
     if(P0("crema",s))w.push(["info","La crema pastissera, freda i ben cuita, en línies just abans d'enfornar."]);
     if(P0("sucrecob",s)>0)w.push(["info","Si el sucre s'enfosqueix massa, tapa la coca amb paper d'alumini els últims minuts."]);
+    if(P0("anis",s)>0)w.push(["warn","Flamejar: safata metàl·lica sobre una superfície que aguanti la calor, sense paper que sobresurti, campana apagada i res inflamable a prop. Mesura l'anís en un got: no l'aboquis de l'ampolla."]);
     w.push(["info","No cal amassar a fons ni fer bloc a l'aire: la massa és només lligada i va freda a la nevera. El gluten es forma amb el repòs i les voltes."]);
     return w;
   },
@@ -396,7 +398,7 @@ const R={
     }
     ev.push([bake-.5,"Encén el forn a 200 °C, amb la safata a mitja alçada."]);
     ev.push([bake,`Pinta amb l'ou, posa el sucre i enforna: ${C.oven.t}.`]);
-    ev.push([bake+C.oven.min/60,"Treu-la i deixa-la refredar 10 min a la safata."]);
+    ev.push([bake+C.oven.min/60,P0("anis",s)?`En sortir del forn, encara calenta, ruixa-la amb ${nf(g("anis"),0)} ml d'anís i flameja-la. Quan s'apagui, deixa-la refredar 10 min.`:"Treu-la i deixa-la refredar 10 min a la safata."]);
     C.bake=bake;
     return {ev,tail:[["Conservació","Millor el mateix dia; l'endemà, 5 min al forn a 160 °C perquè recuperi la cruixença."]]};
   },
@@ -410,8 +412,8 @@ const R={
     if(P0("mantega",s)>0)m.push(["Mantega tova",fq(g("mantega"))]);
     const out=[{t:"Détrempe",quan:"El primer dia: només lligar, sense amassar a fons, i a la nevera",items:m},
       {t:"Bloc de mantega",quan:`Entre paperets, ${nf(C.side,0)} × ${nf(C.side,0)} cm i ≈9 mm, a la nevera`,items:[["Mantega de tourage (82% MG)",fq(C.tour)]]}];
-    const cb=COB.filter(id=>P0(id,s)>0).map(id=>[NOM[id],fq(g(id))]);
-    if(cb.length)out.push({t:"Coberta",quan:"Just abans d'enfornar",items:cb});
+    const cb=COB.filter(id=>P0(id,s)>0).map(id=>id==="anis"?["Anís dolç, en sortir del forn",nf(g(id),0)+" ml"]:[NOM[id],fq(g(id))]);
+    if(cb.length)out.push({t:"Coberta",quan:"Abans d'enfornar (l'anís, en sortir)",items:cb});
     return out;
   },
   phasesNote:"El que poses a cada pas: la détrempe, el bloc de mantega per a les voltes i la coberta.",
@@ -420,11 +422,11 @@ const R={
   how:["Tot ha d'estar fred: llet, aigua i, sobretot, la mantega, que ha de doblegar-se sense trencar-se (≈14 °C). Si suaria, 15 min de nevera.","Amassar poc: la détrempe només ha de lligar. El gluten fort faria que la massa s'encongís en estirar-la.","Estira sempre en la mateixa direcció, amb una mica de farina, sense aixafar els cantons. Talla'ls amb un ganivet ben afilat.","L'aprest, a 25 °C com a màxim. Si la mantega es veu a la superfície, la massa és massa calenta.","Si no vols que s'infli gaire al forn, punxa-la una mica amb una forquilla abans d'enfornar; per a una coca més alta, deixa-la sense punxar.","Forn a 200 °C els primers 10 min per a l'impuls i a 180 °C per acabar. És cuita quan és ben daurada per sota."],
   def:"classica",
   profiles:{
-    classica:{name:"Coca de pastisseria",desc:"Rectangle fullat amb sucre per sobre; formada al matí",d:{farina:100,llet:37,aigua:17,sal:2,llevat:3,sucre:12,mantega:8,mantegatour:55,sucrecob:14,pintar:7},p:{mode:"mati",fH:11,turns:"3",Tp:25,thick:"m",tray:"b",pcs:1}},
-    nit:{name:"Formada la nit abans",desc:"Dones forma al vespre i l'aprest es fa a la nevera; menys llevat",d:{farina:100,llet:37,aigua:17,sal:2,llevat:2.4,sucre:12,mantega:8,mantegatour:55,sucrecob:14,pintar:7},p:{mode:"nit",fH:4,fH2:7,turns:"3",Tp:25,thick:"m",tray:"b",pcs:1}},
-    xocolata:{name:"Amb xocolata",desc:"Pepites de xocolata negra i sucre per sobre",d:{farina:100,llet:37,aigua:17,sal:2,llevat:3,sucre:12,mantega:8,mantegatour:55,sucrecob:8,xocolata:15,pintar:7},p:{mode:"mati",fH:11,turns:"3",Tp:25,thick:"m",tray:"b",pcs:1}},
-    ametlla:{name:"Amb ametlla",desc:"Ametlla laminada torrada i sucre per sobre",d:{farina:100,llet:37,aigua:17,sal:2,llevat:3,sucre:12,mantega:8,mantegatour:55,sucrecob:12,ametlla:10,pintar:7},p:{mode:"mati",fH:11,turns:"3",Tp:25,thick:"m",tray:"b",pcs:1}},
-    fina:{name:"Fina i molt cruixent",desc:"4 mm i 4 voltes: capes finíssimes i menys molla",d:{farina:100,llet:37,aigua:17,sal:2,llevat:2.5,sucre:12,mantega:8,mantegatour:58,sucrecob:16,pintar:7},p:{mode:"mati",fH:11,turns:"4",Tp:25,thick:"f",tray:"b",pcs:1}}
+    classica:{name:"Coca de pastisseria",desc:"Fullada i baixa, sucre cruixent i anís flamejat; formada al matí",d:{farina:100,llet:37,aigua:17,sal:2,llevat:3,sucre:12,mantega:8,mantegatour:55,sucrecob:14,pintar:7,anis:10},p:{mode:"mati",fH:11,turns:"3",Tp:25,thick:"m",tray:"b",pcs:1}},
+    nit:{name:"Formada la nit abans",desc:"Dones forma al vespre i l'aprest es fa a la nevera; menys llevat",d:{farina:100,llet:37,aigua:17,sal:2,llevat:2.4,sucre:12,mantega:8,mantegatour:55,sucrecob:14,pintar:7,anis:10},p:{mode:"nit",fH:4,fH2:7,turns:"3",Tp:25,thick:"m",tray:"b",pcs:1}},
+    xocolata:{name:"Amb xocolata",desc:"Pepites de xocolata negra i sucre per sobre",d:{farina:100,llet:37,aigua:17,sal:2,llevat:3,sucre:12,mantega:8,mantegatour:55,sucrecob:8,xocolata:15,pintar:7,anis:10},p:{mode:"mati",fH:11,turns:"3",Tp:25,thick:"m",tray:"b",pcs:1}},
+    ametlla:{name:"Amb ametlla",desc:"Ametlla laminada torrada i sucre per sobre",d:{farina:100,llet:37,aigua:17,sal:2,llevat:3,sucre:12,mantega:8,mantegatour:55,sucrecob:12,ametlla:10,pintar:7,anis:10},p:{mode:"mati",fH:11,turns:"3",Tp:25,thick:"m",tray:"b",pcs:1}},
+    fina:{name:"Fina i molt cruixent",desc:"4 mm i 4 voltes: capes finíssimes i menys molla",d:{farina:100,llet:37,aigua:17,sal:2,llevat:2.5,sucre:12,mantega:8,mantegatour:58,sucrecob:16,pintar:7,anis:10},p:{mode:"mati",fH:11,turns:"4",Tp:25,thick:"f",tray:"b",pcs:1}}
   }
 };
 // text de les mides de la coca estesa, calculat un cop al motor
